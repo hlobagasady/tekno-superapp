@@ -188,7 +188,7 @@ export function HomeView({
   return (
     <div className="pb-28 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR (Mobile Brand + Responsive Search) === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:static md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-5 md:shadow-none">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[61px] md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-3">
         <div className="mx-auto max-w-6xl md:px-2">
           {/* Top Brand Row (Mobile Only — Desktop uses App Header) */}
           <div className="flex items-center justify-between md:hidden">
@@ -249,7 +249,7 @@ export function HomeView({
       </div>
 
       {/* === SCROLLABLE INTERACTIVE HERO BANNER ZONE === */}
-      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-10 pt-1 text-white md:pb-12 md:pt-2">
+      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-10 pt-3 text-white md:pb-12 md:pt-4">
         <div className="mx-auto max-w-6xl md:px-2">
         {/* Interactive Swipe + Tilt + Floating Hero Card */}
         <div

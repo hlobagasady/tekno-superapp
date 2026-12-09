@@ -53,7 +53,7 @@ export function ToolsStoreView({
   return (
     <div className="pb-24 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:static md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-5 md:shadow-none">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[61px] md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-3">
         <div className="mx-auto max-w-6xl md:px-2">
           <div className="flex items-center justify-between md:hidden">
             <div className="flex items-center gap-2.5">
@@ -93,7 +93,7 @@ export function ToolsStoreView({
       </div>
 
       {/* === SCROLLABLE PILL SUB-TABS === */}
-      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-8 pt-1 text-white">
+      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-8 pt-3.5 text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:px-2">
           {[
             { id: 'all' as const, label: 'Semua' },

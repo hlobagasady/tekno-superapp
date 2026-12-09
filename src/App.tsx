@@ -92,7 +92,7 @@ function AppRouter() {
   ];
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F4F7FB] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#F4F7FB] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* === DESKTOP / TABLET TOP NAVBAR (Hidden on Mobile < md) === */}
       <header className="sticky top-0 z-40 hidden border-b border-white/15 bg-gradient-to-r from-[#2B9CF0] via-[#1C8BE3] to-[#0E74D1] text-white shadow-sm md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
