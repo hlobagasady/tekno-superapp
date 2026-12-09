@@ -228,8 +228,7 @@ export function ProductDetailSheet({
               <div className="flex items-start gap-2 rounded-2xl bg-sky-50/80 p-3 text-[11px] leading-relaxed text-sky-900 dark:bg-slate-900 dark:text-slate-300">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
                 <span>
-                  Harga dan stok dapat berubah. Cek ulang di Shopee sebelum membeli. TeknoTemu dapat
-                  menerima komisi dari pembelian melalui link ini.
+                  Harga dan stok dapat berubah. 
                 </span>
               </div>
             )}
