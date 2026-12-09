@@ -5,11 +5,10 @@ import {
   FileText,
   Mail,
   Moon,
-  Search,
   Sun,
-  X,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import { SearchAutocomplete } from './SearchAutocomplete';
 import { formatRupiah, formatSoldCount } from '../lib/format';
 import { ITEM_TYPE_META, isDigitalItem, type Product } from '../types';
 
@@ -81,26 +80,15 @@ export function ToolsStoreView({
             </button>
           </div>
 
-          {/* White Pill Search */}
-          <div className="relative mt-3 md:mx-auto md:mt-0 md:max-w-2xl">
-            <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-slate-400 md:top-3" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari tools AI, website, Notion, skill Claude..."
-              className="w-full rounded-full bg-white py-2.5 pl-10 pr-9 text-xs font-medium text-slate-800 shadow-md outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-sky-400 md:py-3 md:text-sm"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-2.5 text-slate-400 md:top-3"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          {/* White Pill Search with Autosuggest */}
+          <SearchAutocomplete
+            value={search}
+            onChange={setSearch}
+            items={digitalItems}
+            onSelectProduct={onSelectProduct}
+            placeholder="Cari tools AI, website, Notion, skill Claude..."
+            className="mt-3 md:mx-auto md:mt-0 md:max-w-2xl"
+          />
         </div>
       </div>
 
