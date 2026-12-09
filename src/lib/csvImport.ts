@@ -23,8 +23,8 @@ export function downloadImportTemplateCsv(): void {
     'Periferal',
     'WFH|Mahasiswa',
     'Bluetooth · Silent Click · 3 Device · Baterai 24 Bulan',
-    '-',
-    '-',
+    '',
+    '',
     'https://shopee.co.id/list/Mouse',
     'published',
   ];
@@ -32,8 +32,7 @@ export function downloadImportTemplateCsv(): void {
   const notes = [
     '# PETUNJUK: Jangan ubah baris header pertama.',
     '# category & collection_name: pisahkan dengan tanda | jika lebih dari satu.',
-    '# image_files: nama file gambar (pisah | jika banyak) atau isi -.',
-    '# video_file: nama 1 file video (mp4/webm) atau isi -.',
+    '# image_files & video_file: boleh dikosongkan atau diisi - (nanti bisa upload di aplikasi).',
     '# status: published, draft, atau archived.',
   ];
 
@@ -54,29 +53,76 @@ export function downloadImportTemplateCsv(): void {
   URL.revokeObjectURL(url);
 }
 
-function parseCsvLine(line: string): string[] {
-  const result: string[] = [];
-  let current = '';
+function detectDelimiter(text: string): ',' | ';' {
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const commas = (firstLine.match(/,/g) ?? []).length;
+  const semicolons = (firstLine.match(/;/g) ?? []).length;
+  return semicolons > commas ? ';' : ',';
+}
+
+/**
+ * RFC-4180 compliant CSV parser:
+ * - Preserves newlines inside quoted "..." cells (such as multi-line specs).
+ * - Handles escaped quotes ("") and auto-detects comma vs semicolon delimiters.
+ */
+function parseCsvRecords(rawText: string): string[][] {
+  const text = rawText.replace(/^\uFEFF/, '');
+  const delimiter = detectDelimiter(text);
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentCell = '';
   let inQuotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (next === '"') {
+          currentCell += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
       } else {
-        inQuotes = !inQuotes;
+        currentCell += ch;
       }
-    } else if (ch === ',' && !inQuotes) {
-      result.push(current.trim());
-      current = '';
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      currentRow.push(currentCell.trim());
+      currentCell = '';
+    } else if (ch === '\r' && next === '\n') {
+      currentRow.push(currentCell.trim());
+      rows.push(currentRow);
+      currentRow = [];
+      currentCell = '';
+      i++;
+    } else if (ch === '\n' || ch === '\r') {
+      currentRow.push(currentCell.trim());
+      rows.push(currentRow);
+      currentRow = [];
+      currentCell = '';
     } else {
-      current += ch;
+      currentCell += ch;
     }
   }
-  result.push(current.trim());
-  return result;
+
+  if (currentCell.length > 0 || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    rows.push(currentRow);
+  }
+
+  return rows.filter((row) => {
+    const hasContent = row.some((cell) => cell.trim() !== '');
+    if (!hasContent) return false;
+    const first = (row[0] ?? '').trim();
+    return !first.startsWith('#');
+  });
 }
 
 export async function parseBulkImportFiles(
@@ -86,7 +132,7 @@ export async function parseBulkImportFiles(
   const fileArray = Array.from(files);
   const dataFile = fileArray.find((f) => /\.(csv|txt)$/i.test(f.name));
   if (!dataFile) {
-    throw new Error('Pilih satu file CSV (.csv/.txt) dari template import (bisa sekalian pilih gambar/videonya).');
+    throw new Error('Pilih satu file CSV (.csv/.txt) untuk diimport.');
   }
 
   const mediaMap = new Map<string, File>();
@@ -96,17 +142,14 @@ export async function parseBulkImportFiles(
     }
   });
 
-  const text = (await dataFile.text()).replace(/^\uFEFF/, '');
-  const rawLines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !l.startsWith('#'));
+  const text = await dataFile.text();
+  const records = parseCsvRecords(text);
 
-  if (rawLines.length < 2) {
+  if (records.length < 2) {
     throw new Error('File CSV tidak memiliki baris data produk.');
   }
 
-  const headers = parseCsvLine(rawLines[0]).map((h) => h.toLowerCase());
+  const headers = records[0].map((h) => h.trim().toLowerCase());
   const required = ['name', 'brand', 'price_idr', 'category', 'spec', 'affiliate_url'];
   const missing = required.filter((col) => !headers.includes(col));
   if (missing.length > 0) {
@@ -115,8 +158,8 @@ export async function parseBulkImportFiles(
 
   const parsedProducts: Array<Omit<Product, 'id' | 'createdAt' | 'updatedAt'>> = [];
 
-  for (let idx = 1; idx < rawLines.length; idx++) {
-    const cols = parseCsvLine(rawLines[idx]);
+  for (let idx = 1; idx < records.length; idx++) {
+    const cols = records[idx];
     const row: Record<string, string> = {};
     headers.forEach((h, i) => {
       row[h] = cols[i] ?? '';
@@ -137,11 +180,15 @@ export async function parseBulkImportFiles(
     const galleryUrls: string[] = [];
     const imageRef = (row.image_files || '').trim();
     if (imageRef && imageRef !== '-') {
-      const names = imageRef.split('|').map((s) => s.trim()).filter(Boolean);
-      for (const imgName of names) {
-        const media = mediaMap.get(imgName.toLowerCase());
+      const entries = imageRef.split('|').map((s) => s.trim()).filter(Boolean);
+      for (const entry of entries) {
+        if (/^https?:\/\//i.test(entry)) {
+          galleryUrls.push(entry);
+          continue;
+        }
+        const media = mediaMap.get(entry.toLowerCase());
         if (!media) {
-          throw new Error(`File gambar "${imgName}" (baris ${idx + 1}) belum ikut dipilih.`);
+          throw new Error(`File gambar "${entry}" (produk #${idx}: ${name}) belum ikut dipilih.`);
         }
         const uploaded = await uploadAssetFile(media, 'image', userId);
         galleryUrls.push(uploaded.url);
@@ -151,12 +198,16 @@ export async function parseBulkImportFiles(
     let videoUrl = '';
     const videoRef = (row.video_file || '').trim();
     if (videoRef && videoRef !== '-') {
-      const media = mediaMap.get(videoRef.toLowerCase());
-      if (!media) {
-        throw new Error(`File video "${videoRef}" (baris ${idx + 1}) belum ikut dipilih.`);
+      if (/^https?:\/\//i.test(videoRef)) {
+        videoUrl = videoRef;
+      } else {
+        const media = mediaMap.get(videoRef.toLowerCase());
+        if (!media) {
+          throw new Error(`File video "${videoRef}" (produk #${idx}: ${name}) belum ikut dipilih.`);
+        }
+        const uploaded = await uploadAssetFile(media, 'video', userId);
+        videoUrl = uploaded.url;
       }
-      const uploaded = await uploadAssetFile(media, 'video', userId);
-      videoUrl = uploaded.url;
     }
 
     const rawStatus = (row.status || 'published').toLowerCase();
