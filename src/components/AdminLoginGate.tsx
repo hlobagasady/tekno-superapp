@@ -88,30 +88,7 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-            <button
-              type="button"
-              onClick={() => setMode('login')}
-              className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              Masuk Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('register')}
-              className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              Daftar Admin
-            </button>
-          </div>
+      
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
@@ -161,16 +138,6 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
                   : 'Daftar Akun Admin'}
             </button>
           </form>
-
-          {isSupabaseConfigured && (
-            <button
-              type="button"
-              onClick={() => void signInWithGoogle()}
-              className="w-full rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              Masuk dengan Google OAuth
-            </button>
-          )}
 
           {!isSupabaseConfigured && (
             <button
