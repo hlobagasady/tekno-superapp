@@ -53,7 +53,7 @@ export function ToolsStoreView({
   return (
     <div className="pb-24 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[61px] md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-3">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none">
         <div className="mx-auto max-w-6xl md:px-2">
           <div className="flex items-center justify-between md:hidden">
             <div className="flex items-center gap-2.5">

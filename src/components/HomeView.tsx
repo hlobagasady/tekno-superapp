@@ -188,7 +188,7 @@ export function HomeView({
   return (
     <div className="pb-28 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR (Mobile Brand + Responsive Search) === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[61px] md:bg-gradient-to-b md:from-[#1E8EE5] md:to-[#1E8EE5] md:pb-3 md:pt-3">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none">
         <div className="mx-auto max-w-6xl md:px-2">
           {/* Top Brand Row (Mobile Only — Desktop uses App Header) */}
           <div className="flex items-center justify-between md:hidden">
