@@ -272,7 +272,7 @@ export function ToolsStoreView({
             Diskusikan langsung kebutuhan aplikasi atau landing page bisnismu bareng TeknoTemu.
           </p>
           <a
-            href="mailto:hello@teknotemu.id?subject=Konsultasi%20Custom%20Project"
+            href="mailto:teknotemu.team@gmail.com?subject=Konsultasi%20Custom%20Project"
             className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1C8BE3] py-2.5 text-xs font-bold text-white md:w-auto md:px-6"
           >
             <Mail className="h-3.5 w-3.5" />

@@ -281,7 +281,7 @@ export function ProductDetailSheet({
                 Diskusikan langsung kebutuhan aplikasi atau landing page bisnismu bareng TeknoTemu.
               </p>
               <a
-                href={`mailto:hello@teknotemu.id?subject=${encodeURIComponent(`Tanya ${product.name} / Custom Project`)}`}
+                href={`mailto:teknotemu.team@gmail.com?subject=${encodeURIComponent(`Tanya ${product.name} / Custom Project`)}`}
                 className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1C8BE3] py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0E74D1]"
               >
                 <Mail className="h-3.5 w-3.5" />

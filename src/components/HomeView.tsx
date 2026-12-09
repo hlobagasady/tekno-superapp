@@ -662,7 +662,7 @@ export function HomeView({
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
               <a
-                href="mailto:hello@teknotemu.id"
+                href="mailto:teknotemu.team@gmail.com"
                 className="inline-flex items-center justify-center gap-1 rounded-full bg-white/20 px-3.5 py-2 text-[11px] font-bold text-white md:px-4 md:py-2.5 md:text-xs"
               >
                 <Mail className="h-3.5 w-3.5" />
