@@ -4,11 +4,22 @@ import { useAuth } from './AuthContext';
 import { slugify } from '../lib/format';
 import {
   createDefaultSiteSettings,
+  createSeedAdminUsers,
   createSeedCategories,
   createSeedCollections,
   createSeedProducts,
 } from '../data/seedCatalog';
-import type { Category, Collection, CompareList, Product, SiteServiceItem, SiteSettings, SyncStatus } from '../types';
+import type {
+  AdminUserRecord,
+  AdminUserRole,
+  Category,
+  Collection,
+  CompareList,
+  Product,
+  SiteServiceItem,
+  SiteSettings,
+  SyncStatus,
+} from '../types';
 
 const PRODUCTS_KEY = 'teknotemu_products_v4';
 const CATEGORIES_KEY = 'teknotemu_categories_v4';
@@ -16,6 +27,7 @@ const COLLECTIONS_KEY = 'teknotemu_collections_v4';
 const COMPARE_IDS_KEY = 'teknotemu_compare_ids_v4';
 const COMPARE_LISTS_KEY = 'teknotemu_compare_lists_v4';
 const SITE_SETTINGS_KEY = 'teknotemu_site_settings_v1';
+const ADMIN_USERS_KEY = 'teknotemu_admin_users_v1';
 
 interface DbProductRow {
   id: string;
@@ -175,6 +187,7 @@ interface DataContextValue {
   compareIds: string[];
   compareLists: CompareList[];
   siteSettings: SiteSettings;
+  adminUsers: AdminUserRecord[];
   syncStatus: SyncStatus;
   syncError: string | null;
   upsertProduct: (
@@ -193,6 +206,14 @@ interface DataContextValue {
   }) => Promise<void>;
   deleteCollection: (id: string) => Promise<{ ok: boolean; message: string }>;
   updateSiteSettings: (payload: Omit<SiteSettings, 'id' | 'userId' | 'updatedAt'>) => Promise<void>;
+  upsertAdminUser: (payload: {
+    id?: string;
+    name: string;
+    email: string;
+    role: AdminUserRole;
+    isActive: boolean;
+  }) => Promise<void>;
+  deleteAdminUser: (id: string) => Promise<{ ok: boolean; message: string }>;
   toggleCompare: (id: string) => { added: boolean; message: string };
   setCompareIds: (ids: string[]) => void;
   clearCompare: () => void;
@@ -242,6 +263,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
     return createDefaultSiteSettings();
   });
+  const [adminUsers, setAdminUsers] = useState<AdminUserRecord[]>(() =>
+    loadLocal(ADMIN_USERS_KEY, createSeedAdminUsers)
+  );
 
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -296,6 +320,15 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     setSiteSettings(next);
     try {
       localStorage.setItem(SITE_SETTINGS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const persistAdminUsers = useCallback((next: AdminUserRecord[]) => {
+    setAdminUsers(next);
+    try {
+      localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -397,10 +430,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (user) {
-        const listRes = await supabase
-          .from('compare_lists')
-          .select('*')
-          .order('updated_at', { ascending: false });
+        const [listRes, usersRes] = await Promise.all([
+          supabase.from('compare_lists').select('*').order('updated_at', { ascending: false }),
+          supabase.from('admin_users').select('*').order('created_at', { ascending: true }),
+        ]);
         if (listRes.error) throw new Error(listRes.error.message);
         if (listRes.data) {
           persistCompareLists(
@@ -410,6 +443,20 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
               title: r.title,
               productIds: r.product_ids ?? [],
               notes: r.notes ?? '',
+              createdAt: r.created_at,
+              updatedAt: r.updated_at,
+            }))
+          );
+        }
+        if (!usersRes.error && usersRes.data && usersRes.data.length > 0) {
+          persistAdminUsers(
+            usersRes.data.map((r) => ({
+              id: r.id,
+              userId: r.user_id,
+              name: r.name,
+              email: r.email,
+              role: r.role,
+              isActive: Boolean(r.is_active),
               createdAt: r.created_at,
               updatedAt: r.updated_at,
             }))
@@ -777,11 +824,85 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const upsertAdminUser = async (payload: {
+    id?: string;
+    name: string;
+    email: string;
+    role: AdminUserRole;
+    isActive: boolean;
+  }) => {
+    const now = new Date().toISOString();
+    const existing = payload.id ? adminUsers.find((u) => u.id === payload.id) : undefined;
+    const nextUser: AdminUserRecord = {
+      id: existing ? existing.id : crypto.randomUUID(),
+      userId: user?.id ?? existing?.userId,
+      name: payload.name.trim(),
+      email: payload.email.trim().toLowerCase(),
+      role: payload.role,
+      isActive: payload.isActive,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+    };
+
+    const nextList = existing
+      ? adminUsers.map((u) => (u.id === nextUser.id ? nextUser : u))
+      : [...adminUsers, nextUser];
+    persistAdminUsers(nextList);
+
+    if (isSupabaseConfigured && supabase && user) {
+      setSyncStatus('syncing');
+      setSyncError(null);
+      const { error } = await supabase.from('admin_users').upsert({
+        id: nextUser.id,
+        user_id: user.id,
+        name: nextUser.name,
+        email: nextUser.email,
+        role: nextUser.role,
+        is_active: nextUser.isActive,
+        created_at: nextUser.createdAt,
+        updated_at: nextUser.updatedAt,
+      });
+      if (error) {
+        setSyncStatus('error');
+        setSyncError(`Gagal menyimpan user ke cloud: ${error.message}`);
+      } else {
+        setSyncStatus('synced');
+      }
+    }
+  };
+
+  const deleteAdminUser = async (id: string): Promise<{ ok: boolean; message: string }> => {
+    if (adminUsers.length <= 1) {
+      return { ok: false, message: 'Minimal harus ada 1 user admin tersisa.' };
+    }
+    const target = adminUsers.find((u) => u.id === id);
+    if (!target) return { ok: false, message: 'User tidak ditemukan.' };
+    if (user?.email && target.email.toLowerCase() === user.email.toLowerCase()) {
+      return { ok: false, message: 'Tidak bisa menghapus akun yang sedang aktif login.' };
+    }
+
+    persistAdminUsers(adminUsers.filter((u) => u.id !== id));
+
+    if (isSupabaseConfigured && supabase && user) {
+      setSyncStatus('syncing');
+      const { error } = await supabase.from('admin_users').delete().eq('id', id);
+      if (error) {
+        setSyncStatus('error');
+        setSyncError(`Gagal menghapus user di cloud: ${error.message}`);
+      } else {
+        setSyncStatus('synced');
+      }
+    }
+
+    return { ok: true, message: `User "${target.name}" dihapus.` };
+  };
+
   const resetDemoData = () => {
     persistCategories(createSeedCategories());
     persistCollections(createSeedCollections());
     persistProducts(createSeedProducts());
     persistSiteSettings(createDefaultSiteSettings());
+    persistAdminUsers(createSeedAdminUsers());
     setCompareIds([]);
   };
 
@@ -794,6 +915,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         compareIds,
         compareLists,
         siteSettings,
+        adminUsers,
         syncStatus,
         syncError,
         upsertProduct,
@@ -805,6 +927,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         upsertCollection,
         deleteCollection,
         updateSiteSettings,
+        upsertAdminUser,
+        deleteAdminUser,
         toggleCompare,
         setCompareIds,
         clearCompare,

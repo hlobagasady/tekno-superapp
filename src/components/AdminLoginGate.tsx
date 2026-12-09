@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   Lock,
   Mail,
   Sparkles,
@@ -18,30 +17,20 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
     isSupabaseConfigured,
     authError,
     signInWithEmail,
-    signUpWithEmail,
-    signInWithGoogle,
     signInDemoAdmin,
     clearAuthError,
   } = useAuth();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setInfoMsg(null);
     clearAuthError();
     try {
-      if (mode === 'login') {
-        await signInWithEmail(email, password);
-      } else {
-        const msg = await signUpWithEmail(email, password);
-        setInfoMsg(msg);
-      }
+      await signInWithEmail(email, password);
     } catch {
       // handled in context
     } finally {
@@ -59,10 +48,10 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
             alt="TeknoTemu"
             className="mx-auto h-16 w-16 rounded-full bg-white object-cover shadow-md ring-4 ring-white/40"
           />
-          <h1 className="mt-3 text-xl font-extrabold text-white">TeknoTemu Admin</h1>
+          <h1 className="mt-3 text-xl font-extrabold text-white">Login Admin TeknoTemu</h1>
           <p className="mt-1 text-xs text-sky-100">
-            Panel desktop khusus admin untuk mengelola produk affiliate, tools AI, website, master
-            data, dan halaman Tentang & Kontak.
+            Akses khusus admin terdaftar untuk mengelola katalog, master data, user, dan halaman
+            Tentang & Kontak.
           </p>
         </div>
 
@@ -70,7 +59,7 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
           {!isSupabaseConfigured && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
               <strong>Supabase belum terhubung:</strong> Isi <code>.env.local</code> untuk login
-              akun cloud asli, atau gunakan <strong>Masuk Mode Demo Lokal</strong> untuk testing.
+              akun admin cloud, atau gunakan <strong>Masuk Mode Demo Lokal</strong> untuk testing.
             </div>
           )}
 
@@ -80,15 +69,6 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
               <span>{authError}</span>
             </div>
           )}
-
-          {infoMsg && (
-            <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{infoMsg}</span>
-            </div>
-          )}
-
-      
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
@@ -131,11 +111,7 @@ export function AdminLoginGate({ onBackToSite }: AdminLoginGateProps) {
               disabled={submitting || !isSupabaseConfigured}
               className="w-full rounded-xl bg-[#1C8BE3] py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0E74D1] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting
-                ? 'Memproses...'
-                : mode === 'login'
-                  ? 'Masuk ke Dashboard Admin'
-                  : 'Daftar Akun Admin'}
+              {submitting ? 'Memproses...' : 'Masuk ke Dashboard Admin'}
             </button>
           </form>
 

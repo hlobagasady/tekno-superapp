@@ -85,20 +85,35 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Indexes
+-- 6. Admin Users Management (Kelola Data User oleh Admin)
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'editor' CHECK (role IN ('super_admin', 'editor')),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, email)
+);
+
+-- 7. Indexes
 CREATE INDEX IF NOT EXISTS idx_categories_user_id ON public.categories(user_id);
 CREATE INDEX IF NOT EXISTS idx_collections_user_id ON public.collections(user_id);
 CREATE INDEX IF NOT EXISTS idx_products_user_id ON public.products(user_id);
 CREATE INDEX IF NOT EXISTS idx_products_status ON public.products(status);
 CREATE INDEX IF NOT EXISTS idx_products_slug ON public.products(slug);
 CREATE INDEX IF NOT EXISTS idx_compare_lists_user_id ON public.compare_lists(user_id);
+CREATE INDEX IF NOT EXISTS idx_admin_users_user_id ON public.admin_users(user_id);
 
--- 6. Enable Row Level Security (RLS)
+-- 8. Enable Row Level Security (RLS)
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.compare_lists ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 
 -- Policies: Owner full access
 DROP POLICY IF EXISTS "Users can manage own categories" ON public.categories;
@@ -151,10 +166,16 @@ CREATE POLICY "Public can read site_settings"
   ON public.site_settings FOR SELECT
   USING (true);
 
--- 7. Mandatory GRANT block (prevent "permission denied for table ...")
+DROP POLICY IF EXISTS "Users can manage own admin_users" ON public.admin_users;
+CREATE POLICY "Users can manage own admin_users"
+  ON public.admin_users FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+-- 9. Mandatory GRANT block (prevent "permission denied for table ...")
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON TABLE public.categories, public.collections, public.products, public.site_settings TO anon;
-GRANT ALL ON TABLE public.categories, public.collections, public.products, public.compare_lists, public.site_settings TO authenticated;
+GRANT ALL ON TABLE public.categories, public.collections, public.products, public.compare_lists, public.site_settings, public.admin_users TO authenticated;
 
 -- 8. Supabase Storage Buckets (Images, Videos, Documents)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

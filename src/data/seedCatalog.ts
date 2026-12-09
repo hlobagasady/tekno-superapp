@@ -1,5 +1,20 @@
 import { slugify } from '../lib/format';
-import type { Category, Collection, Product, SiteSettings } from '../types';
+import type { AdminUserRecord, Category, Collection, Product, SiteSettings } from '../types';
+
+export function createSeedAdminUsers(): AdminUserRecord[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: crypto.randomUUID(),
+      name: 'Admin Utama TeknoTemu',
+      email: 'admin@teknotemu.id',
+      role: 'super_admin',
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
 
 export function createDefaultSiteSettings(): SiteSettings {
   return {

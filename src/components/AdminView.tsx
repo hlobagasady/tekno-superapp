@@ -20,6 +20,7 @@ import {
   Save,
   Trash2,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -31,6 +32,7 @@ import { formatRupiah } from '../lib/format';
 import {
   ITEM_TYPE_META,
   STATUS_META,
+  type AdminUserRole,
   type ItemType,
   type Product,
   type ProductStatus,
@@ -42,7 +44,7 @@ interface AdminViewProps {
   onToast: (msg: string) => void;
 }
 
-type AdminSubTab = 'dashboard' | 'products' | 'master' | 'about';
+type AdminSubTab = 'dashboard' | 'products' | 'master' | 'users' | 'about';
 
 interface ProductFormState {
   id?: string;
@@ -82,12 +84,13 @@ const EMPTY_PRODUCT_FORM: ProductFormState = {
 };
 
 export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
-  const { user, isAdminAuthenticated, isSupabaseConfigured, signOut } = useAuth();
+  const { user, isAdminAuthenticated, isSupabaseConfigured, provisionAuthUser, signOut } = useAuth();
   const {
     products,
     categories,
     collections,
     siteSettings,
+    adminUsers,
     syncStatus,
     syncError,
     upsertProduct,
@@ -99,6 +102,8 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
     upsertCollection,
     deleteCollection,
     updateSiteSettings,
+    upsertAdminUser,
+    deleteAdminUser,
     syncNow,
     resetDemoData,
   } = useData();
@@ -135,6 +140,24 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
     description: string;
     imageUrl: string;
   }>({ open: false, name: '', description: '', imageUrl: '' });
+
+  const [userModal, setUserModal] = useState<{
+    open: boolean;
+    id?: string;
+    name: string;
+    email: string;
+    password: string;
+    role: AdminUserRole;
+    isActive: boolean;
+  }>({
+    open: false,
+    name: '',
+    email: '',
+    password: '',
+    role: 'editor',
+    isActive: true,
+  });
+  const [savingUser, setSavingUser] = useState(false);
 
   // About & Contact settings form
   const [aboutForm, setAboutForm] = useState({
@@ -377,6 +400,7 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'products', label: 'Produk & Digital', icon: Package },
     { id: 'master', label: 'Kategori & Koleksi', icon: Layers },
+    { id: 'users', label: 'Kelola Data User', icon: Users },
     { id: 'about', label: 'Tentang & Kontak', icon: Info },
   ];
 
@@ -1191,8 +1215,272 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
               </div>
             </form>
           )}
+
+          {/* === TAB 4: KELOLA DATA USER === */}
+          {subTab === 'users' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Kelola Data User Admin ({adminUsers.length})
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Pendaftaran publik dinonaktifkan. Hanya admin yang dapat menambah atau mengelola
+                    akun tim.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setUserModal({
+                      open: true,
+                      name: '',
+                      email: '',
+                      password: '',
+                      role: 'editor',
+                      isActive: true,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C8BE3] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0E74D1]"
+                >
+                  <Plus className="h-4 w-4" />
+                  Tambah User
+                </button>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+                      <th className="px-4 py-3">Nama</th>
+                      <th className="px-4 py-3">Email</th>
+                      <th className="px-4 py-3">Role</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {adminUsers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+                        <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">
+                          {u.name}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{u.email}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              u.role === 'super_admin'
+                                ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
+                                : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300'
+                            }`}
+                          >
+                            {u.role === 'super_admin' ? 'Super Admin' : 'Editor'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              u.isActive
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            }`}
+                          >
+                            {u.isActive ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setUserModal({
+                                  open: true,
+                                  id: u.id,
+                                  name: u.name,
+                                  email: u.email,
+                                  password: '',
+                                  role: u.role,
+                                  isActive: u.isActive,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200"
+                            >
+                              <Pencil className="h-3 w-3" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await deleteAdminUser(u.id);
+                                onToast(res.message);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </main>
       </div>
+
+      {/* USER MODAL */}
+      {userModal.open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!userModal.name.trim() || !userModal.email.trim()) return;
+              setSavingUser(true);
+              try {
+                if (!userModal.id && userModal.password.trim().length >= 6) {
+                  const authRes = await provisionAuthUser(
+                    userModal.email.trim(),
+                    userModal.password.trim()
+                  );
+                  if (!authRes.ok) {
+                    onToast(`Gagal buat akun login: ${authRes.message}`);
+                    setSavingUser(false);
+                    return;
+                  }
+                  onToast(authRes.message);
+                } else {
+                  onToast(userModal.id ? 'Data user diperbarui!' : 'User ditambahkan!');
+                }
+
+                await upsertAdminUser({
+                  id: userModal.id,
+                  name: userModal.name,
+                  email: userModal.email,
+                  role: userModal.role,
+                  isActive: userModal.isActive,
+                });
+                setUserModal({
+                  open: false,
+                  name: '',
+                  email: '',
+                  password: '',
+                  role: 'editor',
+                  isActive: true,
+                });
+              } finally {
+                setSavingUser(false);
+              }
+            }}
+            className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                {userModal.id ? 'Edit Data User' : 'Tambah User Admin Baru'}
+              </h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setUserModal({
+                    open: false,
+                    name: '',
+                    email: '',
+                    password: '',
+                    role: 'editor',
+                    isActive: true,
+                  })
+                }
+              >
+                <X className="h-4 w-4 text-slate-400" />
+              </button>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Nama Lengkap *
+              </label>
+              <input
+                type="text"
+                required
+                value={userModal.name}
+                onChange={(e) => setUserModal({ ...userModal, name: e.target.value })}
+                placeholder="Misal: Tim Konten TeknoTemu"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-[#1C8BE3] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Email Login *
+              </label>
+              <input
+                type="email"
+                required
+                disabled={Boolean(userModal.id)}
+                value={userModal.email}
+                onChange={(e) => setUserModal({ ...userModal, email: e.target.value })}
+                placeholder="editor@teknotemu.id"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-[#1C8BE3] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            {!userModal.id && (
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Password Awal (min. 6 karakter)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={userModal.password}
+                  onChange={(e) => setUserModal({ ...userModal, password: e.target.value })}
+                  placeholder="Minimal 6 karakter"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-[#1C8BE3] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Role
+                </label>
+                <select
+                  value={userModal.role}
+                  onChange={(e) =>
+                    setUserModal({ ...userModal, role: e.target.value as AdminUserRole })
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option value="super_admin">Super Admin</option>
+                  <option value="editor">Editor</option>
+                </select>
+              </div>
+
+              <label className="mt-5 flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={userModal.isActive}
+                  onChange={(e) => setUserModal({ ...userModal, isActive: e.target.checked })}
+                  className="h-4 w-4 rounded text-[#1C8BE3]"
+                />
+                Akun Aktif
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingUser}
+              className="w-full rounded-xl bg-[#1C8BE3] py-2.5 text-xs font-bold text-white hover:bg-[#0E74D1] disabled:opacity-50"
+            >
+              {savingUser ? 'Menyimpan...' : userModal.id ? 'Simpan Perubahan' : 'Tambah User'}
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* === PRODUCT MODAL (DESKTOP 2-COLUMN FORM) === */}
       {showProductForm && (

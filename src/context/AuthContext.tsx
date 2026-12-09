@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 interface AuthContextValue {
@@ -10,9 +10,8 @@ interface AuthContextValue {
   isSupabaseConfigured: boolean;
   authError: string | null;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string) => Promise<string>;
-  signInWithGoogle: () => Promise<void>;
-  signInDemoAdmin: (email?: string) => void;
+  provisionAuthUser: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
+  signInDemoAdmin: () => void;
   signOut: () => Promise<void>;
   clearAuthError: () => void;
 }
@@ -85,38 +84,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signUpWithEmail = async (email: string, password: string): Promise<string> => {
-    setAuthError(null);
-    if (!supabase) {
-      const msg = 'Supabase belum dikonfigurasi (.env.local). Gunakan tombol Masuk Mode Demo Lokal.';
-      setAuthError(msg);
-      throw new Error(msg);
+  /**
+   * Used by Admin inside "Kelola Data User" to register a new team member
+   * in Supabase Auth without replacing the current admin's active session.
+   */
+  const provisionAuthUser = async (
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+
+    if (!isSupabaseConfigured || !supabaseUrl || !supabaseAnonKey) {
+      return {
+        ok: true,
+        message: 'User ditambahkan ke daftar lokal (Mode Demo).',
+      };
     }
-    const { data, error } = await supabase.auth.signUp({ email, password });
+
+    const tempClient = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+
+    const { data, error } = await tempClient.auth.signUp({ email, password });
     if (error) {
-      setAuthError(error.message);
-      throw error;
+      return { ok: false, message: error.message };
     }
     if (!data.session) {
-      return 'Akun dibuat! Cek email untuk konfirmasi (atau matikan Confirm Email di Supabase Auth untuk testing cepat).';
+      return {
+        ok: true,
+        message: 'User berhasil dibuat! (Jika Confirm Email aktif, user perlu cek emailnya).',
+      };
     }
-    return 'Akun berhasil dibuat dan langsung masuk!';
-  };
-
-  const signInWithGoogle = async () => {
-    setAuthError(null);
-    if (!supabase) {
-      setAuthError('Supabase belum dikonfigurasi (.env.local).');
-      return;
-    }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) {
-      setAuthError(error.message);
-      throw error;
-    }
+    return { ok: true, message: 'User berhasil dibuat dan siap login!' };
   };
 
   const signInDemoAdmin = () => {
@@ -148,8 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isSupabaseConfigured,
         authError,
         signInWithEmail,
-        signUpWithEmail,
-        signInWithGoogle,
+        provisionAuthUser,
         signInDemoAdmin,
         signOut,
         clearAuthError: () => setAuthError(null),

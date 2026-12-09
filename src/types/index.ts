@@ -30,6 +30,19 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export type AdminUserRole = 'super_admin' | 'editor';
+
+export interface AdminUserRecord {
+  id: string;
+  userId?: string;
+  name: string;
+  email: string;
+  role: AdminUserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Category {
   id: string;
   userId?: string;
