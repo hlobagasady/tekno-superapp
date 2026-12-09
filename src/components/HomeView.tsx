@@ -459,39 +459,44 @@ export function HomeView({
               )}
             </div>
 
-            <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:gap-4 md:overflow-visible">
-              {collections.map((col) => {
-                const selected = activeCollection === col.name;
-                return (
-                  <button
-                    key={col.id}
-                    type="button"
-                    onClick={() => handleSelectCollection(col.name)}
-                    className={`relative h-24 w-40 shrink-0 overflow-hidden rounded-2xl text-left shadow-sm transition active:scale-[0.98] md:h-36 md:w-full ${
-                      selected
-                        ? 'ring-2 ring-[#1C8BE3] ring-offset-2 dark:ring-offset-slate-950'
-                        : ''
-                    }`}
-                  >
-                    {col.imageUrl ? (
-                      <img
-                        src={col.imageUrl}
-                        alt={col.name}
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#2B9CF0] to-[#0E74D1]" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/30 to-transparent" />
-                    <div className="relative flex h-full flex-col justify-end p-3 text-white">
-                      <div className="text-xs font-extrabold">{col.name}</div>
-                      <div className="line-clamp-1 text-[10px] text-sky-100/90">
-                        {col.description}
+            <div className="overflow-hidden px-4">
+              <div className="animate-collection-marquee gap-3 py-1">
+                {[...collections, ...collections].map((col, idx) => {
+                  const selected = activeCollection === col.name;
+                  const isClone = idx >= collections.length;
+                  return (
+                    <button
+                      key={`${col.id}-${idx}`}
+                      type="button"
+                      aria-hidden={isClone ? 'true' : undefined}
+                      tabIndex={isClone ? -1 : undefined}
+                      onClick={() => handleSelectCollection(col.name)}
+                      className={`relative h-24 w-44 shrink-0 overflow-hidden rounded-2xl text-left shadow-sm transition hover:scale-[1.01] active:scale-[0.98] md:h-32 md:w-72 ${
+                        selected
+                          ? 'ring-2 ring-[#1C8BE3] ring-offset-2 dark:ring-offset-slate-950'
+                          : ''
+                      }`}
+                    >
+                      {col.imageUrl ? (
+                        <img
+                          src={col.imageUrl}
+                          alt={isClone ? '' : col.name}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-[#2B9CF0] to-[#0E74D1]" />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/30 to-transparent" />
+                      <div className="relative flex h-full flex-col justify-end p-3 text-white md:p-4">
+                        <div className="text-xs font-extrabold md:text-sm">{col.name}</div>
+                        <div className="line-clamp-1 text-[10px] text-sky-100/90 md:text-xs">
+                          {col.description}
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
         )}

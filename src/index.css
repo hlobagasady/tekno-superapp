@@ -72,3 +72,24 @@
   animation: heroProgress 4.8s linear forwards;
 }
 
+@keyframes collectionMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-collection-marquee {
+  display: flex;
+  width: max-content;
+  animation: collectionMarquee 26s linear infinite;
+}
+
+.animate-collection-marquee:hover,
+.animate-collection-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+
