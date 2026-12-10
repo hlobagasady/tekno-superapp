@@ -188,7 +188,7 @@ export function HomeView({
   return (
     <div className="pb-28 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR (Mobile Brand + Responsive Search) === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs dark:from-[#176AA8] dark:to-[#0F4F86] md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none md:dark:bg-[#0F4F86]">
         <div className="mx-auto max-w-6xl md:px-2">
           {/* Top Brand Row (Mobile Only — Desktop uses App Header) */}
           <div className="flex items-center justify-between md:hidden">
@@ -249,7 +249,9 @@ export function HomeView({
       </div>
 
       {/* === SCROLLABLE INTERACTIVE HERO BANNER ZONE === */}
-      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-10 pt-3 text-white md:pb-12 md:pt-4">
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-10 pt-3 text-white dark:from-[#176AA8] dark:to-[#0A3F70] md:pb-12 md:pt-4">
+        <div className="pointer-events-none absolute -right-16 top-12 h-12 w-[62%] -rotate-12 rounded-full bg-[#F4C542]/45 blur-2xl" />
+        <div className="pointer-events-none absolute -right-8 top-16 h-1.5 w-[52%] -rotate-12 rounded-full bg-[#F4C542]/80 blur-sm" />
         <div className="mx-auto max-w-6xl md:px-2">
         {/* Interactive Swipe + Tilt + Floating Hero Card */}
         <div
@@ -288,7 +290,8 @@ export function HomeView({
 
           <div className="relative flex items-center justify-between gap-3">
             <div key={`copy-${heroIdx}`} className="animate-hero-fade min-w-0 flex-1 space-y-1.5">
-              <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-sky-100 md:text-xs">
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-sky-100 md:text-xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F4C542] shadow-[0_0_10px_rgba(244,197,66,0.9)]" />
                 {activeSlide.eyebrow}
               </span>
               <h1 className="text-base font-extrabold leading-snug text-white md:text-2xl lg:text-3xl">
@@ -347,7 +350,7 @@ export function HomeView({
                   {idx === heroIdx && (
                     <span
                       key={`bar-${heroIdx}-${heroPaused ? 'p' : 'r'}`}
-                      className={`absolute inset-0 rounded-full bg-white ${
+                      className={`absolute inset-0 rounded-full bg-[#F4C542] ${
                         heroPaused ? '' : 'animate-hero-progress'
                       }`}
                     />
@@ -378,7 +381,7 @@ export function HomeView({
             <div
               className={`flex h-12 w-12 items-center justify-center rounded-full shadow-sm transition active:scale-95 ${
                 !activeCategory && !activeCollection
-                  ? 'bg-[#1C8BE3] text-white shadow-sky-500/30'
+                  ? 'bg-[#F4C542] text-slate-950 shadow-amber-500/30'
                   : 'border border-sky-100 bg-white text-[#1C8BE3] dark:border-slate-800 dark:bg-slate-900 dark:text-sky-400'
               }`}
             >
@@ -408,7 +411,7 @@ export function HomeView({
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-full shadow-sm transition active:scale-95 ${
                     active
-                      ? 'bg-[#1C8BE3] text-white shadow-sky-500/30'
+                      ? 'bg-[#F4C542] text-slate-950 shadow-amber-500/30'
                       : 'border border-sky-100 bg-white text-[#1C8BE3] dark:border-slate-800 dark:bg-slate-900 dark:text-sky-400'
                   }`}
                 >
@@ -460,7 +463,7 @@ export function HomeView({
                       onClick={() => handleSelectCollection(col.name)}
                       className={`relative h-24 w-44 shrink-0 overflow-hidden rounded-2xl text-left shadow-sm transition hover:scale-[1.01] active:scale-[0.98] md:h-32 md:w-72 ${
                         selected
-                          ? 'ring-2 ring-[#1C8BE3] ring-offset-2 dark:ring-offset-slate-950'
+                          ? 'ring-2 ring-[#F4C542] ring-offset-2 dark:ring-offset-slate-950'
                           : ''
                       }`}
                     >
@@ -627,7 +630,8 @@ export function HomeView({
 
         {/* Solusi Digital Promo Card */}
         <section className="px-4">
-          <div className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#2B9CF0] to-[#0E74D1] p-4 text-white shadow-md shadow-sky-500/20 md:flex-row md:items-center md:rounded-3xl md:p-6">
+          <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#2B9CF0] to-[#0E74D1] p-4 text-white shadow-md shadow-sky-500/20 dark:from-[#176AA8] dark:to-[#6B581A] md:flex-row md:items-center md:rounded-3xl md:p-6">
+            <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-[#F4C542]/35 blur-2xl" />
             <div>
               <span className="text-[9px] font-extrabold uppercase tracking-wider text-sky-100 md:text-[11px]">
                 SOLUSI DIGITAL TEKNOTEMU

@@ -76,7 +76,7 @@ export function AboutView() {
   return (
     <div className="pb-24 md:pb-14">
       {/* TeknoTemu Bright Sky-Blue Profile Header */}
-      <div className="bg-gradient-to-b from-[#2B9CF0] via-[#1C8BE3] to-[#0E74D1] px-4 pb-10 pt-7 text-center text-white md:pb-12 md:pt-10">
+      <div className="bg-gradient-to-b from-[#2B9CF0] via-[#1C8BE3] to-[#0E74D1] px-4 pb-10 pt-7 text-center text-white dark:from-[#176AA8] dark:via-[#0F4F86] dark:to-[#0A3F70] md:pb-12 md:pt-10">
         <img
           src="/icons/mascot.png"
           alt={siteSettings.brandName}

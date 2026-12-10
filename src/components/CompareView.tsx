@@ -116,7 +116,7 @@ export function CompareView({ onSelectProduct, onToast }: CompareViewProps) {
   return (
     <div className="pb-24 md:pb-14">
       {/* TeknoTemu Bright Sky-Blue Header */}
-      <div className="bg-gradient-to-b from-[#2B9CF0] via-[#1C8BE3] to-[#0E74D1] px-4 pb-8 pt-4 text-white md:pb-10 md:pt-6">
+      <div className="bg-gradient-to-b from-[#2B9CF0] via-[#1C8BE3] to-[#0E74D1] px-4 pb-8 pt-4 text-white dark:from-[#176AA8] dark:via-[#0F4F86] dark:to-[#0A3F70] md:pb-10 md:pt-6">
         <div className="mx-auto flex max-w-6xl items-start justify-between gap-2 md:px-2">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">
@@ -134,8 +134,11 @@ export function CompareView({ onSelectProduct, onToast }: CompareViewProps) {
             <button
               type="button"
               onClick={clearCompare}
-              className="rounded-full bg-white/20 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-white/30"
+              aria-label="Hapus semua produk dari perbandingan"
+              title="Hapus semua"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/20 px-3 py-2 text-[11px] font-bold text-white hover:bg-white/30"
             >
+              <Trash2 className="h-3.5 w-3.5" />
               Hapus Semua
             </button>
           )}

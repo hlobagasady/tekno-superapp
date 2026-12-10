@@ -53,7 +53,7 @@ export function ToolsStoreView({
   return (
     <div className="pb-24 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs dark:from-[#176AA8] dark:to-[#0F4F86] md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none md:dark:bg-[#0F4F86]">
         <div className="mx-auto max-w-6xl md:px-2">
           <div className="flex items-center justify-between md:hidden">
             <div className="flex items-center gap-2.5">
@@ -93,7 +93,7 @@ export function ToolsStoreView({
       </div>
 
       {/* === SCROLLABLE PILL SUB-TABS === */}
-      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-8 pt-3.5 text-white">
+      <div className="bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-8 pt-3.5 text-white dark:from-[#176AA8] dark:to-[#0A3F70]">
         <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:px-2">
           {[
             { id: 'all' as const, label: 'Semua' },
@@ -135,7 +135,7 @@ export function ToolsStoreView({
       <div className="relative z-10 -mt-4 rounded-t-[28px] bg-[#F4F7FB] px-4 pt-5 md:pt-7 dark:bg-slate-950">
         <div className="mx-auto max-w-6xl space-y-4 md:space-y-6 md:px-2">
         {/* Highlight Banner (like Screen 5's Special Offers card, in TeknoTemu Sky Blue) */}
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#2B9CF0] to-[#0E74D1] p-4 text-white shadow-md shadow-sky-500/20">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#2B9CF0] to-[#0E74D1] p-4 text-white shadow-md shadow-sky-500/20 dark:from-[#176AA8] dark:to-[#6B581A]">
           <div className="space-y-1">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">
               KARYA AI & STUDIO

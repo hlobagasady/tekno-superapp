@@ -94,7 +94,7 @@ function AppRouter() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#F4F7FB] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* === DESKTOP / TABLET TOP NAVBAR (Hidden on Mobile < md) === */}
-      <header className="sticky top-0 z-40 hidden bg-[#1C8BE3] text-white md:block">
+      <header className="sticky top-0 z-40 hidden border-b-2 border-[#1C8BE3] bg-[#1C8BE3] text-white dark:border-[#0F4F86] dark:bg-[#0F4F86] md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           {/* Brand */}
           <button
@@ -270,7 +270,7 @@ function AppRouter() {
                     href={`https://instagram.com/${siteSettings.instagram.replace(/^@/, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-pink-500 hover:text-pink-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-amber-500 hover:text-amber-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
                     <Instagram className="h-3.5 w-3.5" />
                     {siteSettings.instagram}
@@ -312,7 +312,7 @@ function AppRouter() {
               onClick={() => setActiveTab(nav.id)}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition ${
                 active
-                  ? 'text-[#1C8BE3] dark:text-sky-400'
+                  ? 'text-[#F4C542] dark:text-amber-300'
                   : 'text-slate-400 hover:text-slate-600 dark:text-slate-500'
               }`}
             >
