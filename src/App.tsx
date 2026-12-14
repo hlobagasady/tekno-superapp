@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AtSign, Home, Info, Instagram, Mail, MessageCircle, Moon, Scale, Sparkles, Sun } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
@@ -8,7 +8,8 @@ import { CompareView } from './components/CompareView';
 import { AboutView } from './components/AboutView';
 import { AdminView } from './components/AdminView';
 import { ProductDetailSheet } from './components/ProductDetailSheet';
-import type { NavTab, Product } from './types';
+import { PwaInstallModal } from './components/PwaInstallModal';
+import { isDigitalItem, type NavTab, type Product } from './types';
 
 const THEME_KEY = 'teknotemu_theme';
 
@@ -16,12 +17,31 @@ function isAdminPath(): boolean {
   return window.location.pathname.toLowerCase().startsWith('/admin');
 }
 
+function getProductSlugFromPath(): string | null {
+  const match = window.location.pathname.match(/^\/produk\/([^/]+)\/?$/i);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
 function AppRouter() {
-  const { compareIds, siteSettings } = useData();
+  const { products, compareIds, siteSettings, syncStatus } = useData();
 
   const [inAdminRoute, setInAdminRoute] = useState<boolean>(isAdminPath);
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [routeSlug, setRouteSlug] = useState<string | null>(getProductSlugFromPath);
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    const initialSlug = getProductSlugFromPath();
+    if (initialSlug) {
+      const initialProduct = products.find(
+        (p) => p.status === 'published' && (p.slug === initialSlug || p.id === initialSlug)
+      );
+      if (initialProduct && isDigitalItem(initialProduct)) return 'digital';
+    }
+    return 'home';
+  });
   const [toast, setToast] = useState<string | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem(THEME_KEY);
@@ -29,10 +49,61 @@ function AppRouter() {
     return false;
   });
 
+  const selectedProduct = useMemo(() => {
+    if (!routeSlug) return null;
+    return (
+      products.find(
+        (p) => p.status === 'published' && (p.slug === routeSlug || p.id === routeSlug)
+      ) ?? null
+    );
+  }, [products, routeSlug]);
+
   useEffect(() => {
-    const onPopState = () => setInAdminRoute(isAdminPath());
+    const onPopState = () => {
+      setInAdminRoute(isAdminPath());
+      setRouteSlug(getProductSlugFromPath());
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (inAdminRoute || !routeSlug) return;
+    if (selectedProduct) {
+      if (isDigitalItem(selectedProduct)) {
+        setActiveTab((prev) => (prev === 'home' ? 'digital' : prev));
+      }
+      return;
+    }
+    if (syncStatus !== 'syncing') {
+      window.history.replaceState({}, '', '/');
+      setRouteSlug(null);
+      setToast('Produk tidak ditemukan atau sudah diarsipkan.');
+    }
+  }, [inAdminRoute, routeSlug, selectedProduct, syncStatus]);
+
+  useEffect(() => {
+    if (selectedProduct) {
+      document.title = `${selectedProduct.name} — ${siteSettings.brandName}`;
+    } else {
+      document.title = `${siteSettings.brandName} — ${siteSettings.tagline}`;
+    }
+  }, [selectedProduct, siteSettings.brandName, siteSettings.tagline]);
+
+  const openProduct = useCallback((p: Product) => {
+    const slug = p.slug || p.id;
+    setRouteSlug(slug);
+    const nextPath = `/produk/${encodeURIComponent(slug)}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+  }, []);
+
+  const closeProduct = useCallback(() => {
+    setRouteSlug(null);
+    if (getProductSlugFromPath()) {
+      window.history.pushState({}, '', '/');
+    }
   }, []);
 
   useEffect(() => {
@@ -55,6 +126,7 @@ function AppRouter() {
   const navigateToPublic = () => {
     window.history.pushState({}, '', '/');
     setInAdminRoute(false);
+    setRouteSlug(null);
     setActiveTab('home');
   };
 
@@ -167,7 +239,7 @@ function AppRouter() {
           <HomeView
             darkMode={darkMode}
             onToggleTheme={toggleTheme}
-            onSelectProduct={(p) => setSelectedProduct(p)}
+            onSelectProduct={openProduct}
             onGoToCompare={() => setActiveTab('compare')}
             onGoToDigital={() => setActiveTab('digital')}
             onToast={setToast}
@@ -177,12 +249,12 @@ function AppRouter() {
           <ToolsStoreView
             darkMode={darkMode}
             onToggleTheme={toggleTheme}
-            onSelectProduct={(p) => setSelectedProduct(p)}
+            onSelectProduct={openProduct}
           />
         )}
         {activeTab === 'compare' && (
           <CompareView
-            onSelectProduct={(p) => setSelectedProduct(p)}
+            onSelectProduct={openProduct}
             onToast={setToast}
           />
         )}
@@ -333,10 +405,13 @@ function AppRouter() {
       {/* Product Detail Sheet / Desktop Modal */}
       <ProductDetailSheet
         product={selectedProduct}
-        onSelectProduct={(p) => setSelectedProduct(p)}
-        onClose={() => setSelectedProduct(null)}
+        onSelectProduct={openProduct}
+        onClose={closeProduct}
         onToast={setToast}
       />
+
+      {/* PWA Install Prompt Modal (saat akses publik & tidak sedang buka detail produk) */}
+      {!selectedProduct && <PwaInstallModal onToast={setToast} />}
 
       {/* Toast */}
       {toast && (

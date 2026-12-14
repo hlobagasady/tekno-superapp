@@ -11,6 +11,7 @@ import {
   Info,
   Layers,
   LayoutDashboard,
+  Link2,
   LogOut,
   Package,
   Pencil,
@@ -28,7 +29,7 @@ import { useData } from '../context/DataContext';
 import { AdminLoginGate } from './AdminLoginGate';
 import { uploadAssetFile } from '../lib/storage';
 import { downloadImportTemplateCsv, parseBulkImportFiles } from '../lib/csvImport';
-import { formatRupiah } from '../lib/format';
+import { copyToClipboard, formatRupiah, getProductShareUrl } from '../lib/format';
 import {
   ITEM_TYPE_META,
   STATUS_META,
@@ -765,6 +766,26 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
                           </td>
                           <td className="px-4 py-3 text-right">
                             <div className="inline-flex items-center gap-1.5">
+                              {p.status === 'published' && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const ok = await copyToClipboard(
+                                      getProductShareUrl(p.slug || p.id)
+                                    );
+                                    onToast(
+                                      ok
+                                        ? `Link "${p.name}" disalin!`
+                                        : 'Gagal menyalin link produk.'
+                                    );
+                                  }}
+                                  title="Salin link produk"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-sky-200 px-2.5 py-1.5 font-bold text-[#0E74D1] hover:bg-sky-50 dark:border-sky-900/50 dark:text-sky-300"
+                                >
+                                  <Link2 className="h-3 w-3" />
+                                  Link
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => openEditProduct(p)}

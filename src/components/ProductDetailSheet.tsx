@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -6,13 +6,14 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Link2,
   Mail,
   Play,
   Scale,
   ShieldAlert,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { formatRupiah, formatSoldCount } from '../lib/format';
+import { copyToClipboard, formatRupiah, formatSoldCount, getProductShareUrl } from '../lib/format';
 import { ITEM_TYPE_META, isDigitalItem, type Product } from '../types';
 
 interface ProductDetailSheetProps {
@@ -31,6 +32,11 @@ export function ProductDetailSheet({
   const { products, compareIds, toggleCompare } = useData();
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [showingVideo, setShowingVideo] = useState(false);
+
+  useEffect(() => {
+    setActiveMediaIdx(0);
+    setShowingVideo(false);
+  }, [product?.id]);
 
   const mediaList = useMemo(() => {
     if (!product) return [];
@@ -75,23 +81,39 @@ export function ProductDetailSheet({
                 <ArrowLeft className="h-4 w-4" />
               </button>
 
-              {!isDigital && (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    const res = toggleCompare(product.id);
-                    onToast(res.message);
+                  onClick={async () => {
+                    const url = getProductShareUrl(product.slug || product.id);
+                    const ok = await copyToClipboard(url);
+                    onToast(ok ? 'Link produk disalin!' : 'Gagal menyalin link.');
                   }}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition ${
-                    isCompared
-                      ? 'bg-sky-500 text-white'
-                      : 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                  }`}
-                  aria-label="Bandingkan"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm transition hover:text-[#1C8BE3] dark:bg-slate-800 dark:text-slate-200"
+                  aria-label="Salin link produk"
+                  title="Salin link produk"
                 >
-                  <Scale className="h-4 w-4" />
+                  <Link2 className="h-4 w-4" />
                 </button>
-              )}
+
+                {!isDigital && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = toggleCompare(product.id);
+                      onToast(res.message);
+                    }}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition ${
+                      isCompared
+                        ? 'bg-sky-500 text-white'
+                        : 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                    aria-label="Bandingkan"
+                  >
+                    <Scale className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Main Media */}
