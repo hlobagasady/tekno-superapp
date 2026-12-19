@@ -281,21 +281,21 @@ export function HomeView({
         </div>
       </div>
 
-      {/* === INTERACTIVE CENTERED HERO SECTION (Expressive SVG Wave + Soft Blue Fade) === */}
+      {/* === INTERACTIVE CENTERED HERO SECTION (Smooth Curved Arch + Soft Blue Fade) === */}
       <div className="relative -mt-px overflow-hidden bg-[#1E8EE5] md:bg-[#1C8BE3] dark:bg-[#0F4F86]">
         <svg
-          viewBox="0 0 1440 100"
+          viewBox="0 0 1440 72"
           preserveAspectRatio="none"
-          className="block h-10 w-full fill-[#E8F4FD] dark:fill-[#0B233D] md:h-16"
+          className="block h-8 w-full fill-[#E8F4FD] dark:fill-[#0B233D] md:h-14"
           aria-hidden="true"
         >
-          <path d="M0,58 C170,18 400,-8 670,42 C950,96 1200,96 1440,10 L1440,100 L0,100 Z" />
+          <path d="M0,0 Q720,72 1440,0 L1440,72 L0,72 Z" />
         </svg>
       </div>
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative -mt-2 overflow-hidden bg-[#F4F7FB] px-4 pb-3 pt-0 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:-mt-4 md:pb-12 md:pt-1"
+        className="relative -mt-2 overflow-hidden bg-[#F4F7FB] px-4 pb-3 pt-0 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:-mt-5 md:pb-12 md:pt-1"
       >
         {/* Soft Top Blue Fade Transition Flowing from the Wave */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#E8F4FD] via-[#E8F4FD]/40 to-transparent dark:from-[#0B233D] dark:via-[#0B233D]/35 dark:to-transparent md:h-32" />

@@ -13,8 +13,12 @@ import { isDigitalItem, type NavTab, type Product } from './types';
 
 const THEME_KEY = 'teknotemu_theme';
 
+const ADMIN_PATH = (import.meta.env.VITE_ADMIN_PATH || '/kelola-tekno-26').toLowerCase();
+
 function isAdminPath(): boolean {
-  return window.location.pathname.toLowerCase().startsWith('/admin');
+  const current = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const target = ADMIN_PATH.replace(/\/+$/, '') || '/kelola-tekno-26';
+  return current === target || current.startsWith(`${target}/`);
 }
 
 function getProductSlugFromPath(): string | null {
