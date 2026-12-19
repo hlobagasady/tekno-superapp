@@ -13,7 +13,14 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { copyToClipboard, formatRupiah, formatSoldCount, getProductShareUrl } from '../lib/format';
+import {
+  copyToClipboard,
+  formatRupiah,
+  formatSoldCount,
+  getProductShareUrl,
+  sanitizeRichHtml,
+  stripHtml,
+} from '../lib/format';
 import { ITEM_TYPE_META, isDigitalItem, type Product } from '../types';
 
 interface ProductDetailSheetProps {
@@ -211,9 +218,16 @@ export function ProductDetailSheet({
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Spesifikasi & Detail
               </div>
-              <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                {product.spec || 'Spesifikasi lengkap tersedia di halaman tujuan.'}
-              </p>
+              {stripHtml(product.spec) ? (
+                <div
+                  className="rich-content mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200"
+                  dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.spec) }}
+                />
+              ) : (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                  Spesifikasi lengkap tersedia di halaman tujuan.
+                </p>
+              )}
             </div>
 
             {/* Document Download */}

@@ -13,7 +13,13 @@ import {
   X,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { formatRupiah, formatShortDate, formatSoldCount } from '../lib/format';
+import {
+  formatRupiah,
+  formatShortDate,
+  formatSoldCount,
+  sanitizeRichHtml,
+  stripHtml,
+} from '../lib/format';
 import type { Product } from '../types';
 
 interface CompareViewProps {
@@ -84,7 +90,7 @@ export function CompareView({ onSelectProduct, onToast }: CompareViewProps) {
         [
           `${i + 1}. ${p.name} (${p.brand || 'TeknoTemu'})`,
           `   • Harga: ${formatRupiah(p.priceIdr)} | ${formatSoldCount(p.soldCount)}`,
-          `   • Spek: ${p.spec || '-'}`,
+          `   • Spek: ${stripHtml(p.spec) || '-'}`,
           p.affiliateUrl ? `   • Link: ${p.affiliateUrl}` : '',
         ]
           .filter(Boolean)
@@ -336,9 +342,16 @@ export function CompareView({ onSelectProduct, onToast }: CompareViewProps) {
 
                   <div className="flex-1 py-2.5">
                     <div className="text-[10px] font-bold uppercase text-slate-400">Spesifikasi</div>
-                    <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                      {product.spec || 'Belum ada spesifikasi.'}
-                    </p>
+                    {stripHtml(product.spec) ? (
+                      <div
+                        className="rich-content mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300"
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.spec) }}
+                      />
+                    ) : (
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        Belum ada spesifikasi.
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5 pt-3">

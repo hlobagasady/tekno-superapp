@@ -13,12 +13,14 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  Menu,
   Package,
   Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
   Save,
+  SlidersHorizontal,
   Trash2,
   Upload,
   Users,
@@ -27,6 +29,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { AdminLoginGate } from './AdminLoginGate';
+import { RichTextEditor } from './RichTextEditor';
 import { uploadAssetFile } from '../lib/storage';
 import { downloadImportTemplateCsv, parseBulkImportFiles } from '../lib/csvImport';
 import { copyToClipboard, formatRupiah, getProductShareUrl } from '../lib/format';
@@ -110,6 +113,8 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
   } = useData();
 
   const [subTab, setSubTab] = useState<AdminSubTab>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Products filter & pagination
   const [search, setSearch] = useState('');
@@ -408,7 +413,7 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
   return (
     <div className="flex min-h-screen w-full bg-[#F4F7FB] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* === DESKTOP LEFT SIDEBAR === */}
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:flex">
         <div className="space-y-6">
           {/* Brand */}
           <div className="flex items-center gap-3 px-2 pt-1">
@@ -488,45 +493,169 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
         </div>
       </aside>
 
-      {/* === MAIN DESKTOP WORKSPACE === */}
+      {/* === MAIN WORKSPACE (Mobile + Desktop) === */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-8 py-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              {sidebarItems.find((i) => i.id === subTab)?.label}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Kelola etalase affiliate, produk digital/website, master data & informasi TeknoTemu
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {isSupabaseConfigured && user && (
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 lg:px-8 lg:py-4">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => void syncNow()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Buka menu admin"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 lg:hidden"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-                Sync Cloud
+                <Menu className="h-4 w-4" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setSubTab('products');
-                openAddProduct();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C8BE3] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0E74D1]"
-            >
-              <Plus className="h-4 w-4" />
-              Tambah Produk
-            </button>
+              <img
+                src="/icons/mascot.png"
+                alt="TeknoTemu"
+                className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-[#1C8BE3]/30 lg:hidden"
+              />
+              <div className="min-w-0">
+                <h1 className="truncate text-base font-extrabold text-slate-900 dark:text-white lg:text-lg">
+                  {sidebarItems.find((i) => i.id === subTab)?.label}
+                </h1>
+                <p className="hidden text-xs text-slate-500 dark:text-slate-400 lg:block">
+                  Kelola etalase affiliate, produk digital/website, master data &amp; informasi
+                  TeknoTemu
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+              {isSupabaseConfigured && user && (
+                <button
+                  type="button"
+                  onClick={() => void syncNow()}
+                  title="Sync Cloud"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 lg:px-3.5"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                  />
+                  <span className="hidden sm:inline">Sync Cloud</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubTab('products');
+                  openAddProduct();
+                }}
+                className="inline-flex items-center gap-1 rounded-xl bg-[#1C8BE3] px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0E74D1] lg:gap-1.5 lg:px-4"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="sm:hidden">Tambah</span>
+                <span className="hidden sm:inline">Tambah Produk</span>
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-8">
+        {/* Mobile Hamburger Drawer */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <div
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col justify-between bg-white p-4 shadow-2xl dark:bg-slate-900">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src="/icons/mascot.png"
+                      alt="TeknoTemu"
+                      className="h-9 w-9 rounded-full object-cover ring-2 ring-[#1C8BE3]/30"
+                    />
+                    <div>
+                      <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        TeknoTemu
+                      </div>
+                      <div className="text-[11px] font-bold text-[#1C8BE3] dark:text-sky-400">
+                        Admin Panel
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <nav className="space-y-1">
+                  <div className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Menu Utama
+                  </div>
+                  {sidebarItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = subTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSubTab(item.id);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+                          active
+                            ? 'bg-[#1C8BE3] text-white shadow-sm shadow-sky-500/20'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/70">
+                  <div className="truncate font-bold text-slate-800 dark:text-slate-200">
+                    {user ? user.email : 'Mode Demo Lokal'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {user ? `Supabase Cloud · ${syncStatus}` : 'Penyimpanan lokal'}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onBackToSite();
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Lihat Website Publik
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setMobileMenuOpen(false);
+                    await signOut();
+                    onToast('Berhasil keluar dari Admin.');
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Keluar Admin
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 lg:space-y-6 lg:p-8">
           {syncError && (
             <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -608,8 +737,175 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
           {/* === TAB 2: PRODUCTS & DIGITAL TABLE === */}
           {subTab === 'products' && (
             <div className="space-y-4">
+              {/* Mobile Compact Search + Filter Icon Button */}
+              <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:hidden">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Cari produk..."
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-[#1C8BE3] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(true)}
+                  aria-label="Filter & Import"
+                  className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  {(typeFilter !== 'all' || statusFilter !== '' || catFilter !== '') && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1C8BE3] px-1 text-[9px] font-extrabold text-white">
+                      {(typeFilter !== 'all' ? 1 : 0) +
+                        (statusFilter !== '' ? 1 : 0) +
+                        (catFilter !== '' ? 1 : 0)}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Mobile Filter & Import Popup */}
+              {mobileFilterOpen && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-3 backdrop-blur-xs sm:items-center md:hidden">
+                  <div className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        Filter &amp; Aksi Produk
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setMobileFilterOpen(false)}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="mb-1.5 block text-[11px] font-bold text-slate-500">
+                          Tipe Produk
+                        </label>
+                        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                          {[
+                            { id: 'all' as const, label: 'Semua' },
+                            { id: 'affiliate' as const, label: 'Affiliate' },
+                            { id: 'digital' as const, label: 'Digital' },
+                          ].map((tf) => (
+                            <button
+                              key={tf.id}
+                              type="button"
+                              onClick={() => {
+                                setTypeFilter(tf.id);
+                                setPage(1);
+                              }}
+                              className={`rounded-lg py-2 text-xs font-bold transition ${
+                                typeFilter === tf.id
+                                  ? 'bg-white text-[#1C8BE3] shadow-xs dark:bg-slate-700 dark:text-sky-400'
+                                  : 'text-slate-500 dark:text-slate-400'
+                              }`}
+                            >
+                              {tf.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                            Status
+                          </label>
+                          <select
+                            value={statusFilter}
+                            onChange={(e) => {
+                              setStatusFilter(e.target.value as ProductStatus | '');
+                              setPage(1);
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          >
+                            <option value="">Semua Status</option>
+                            <option value="published">Terbit</option>
+                            <option value="draft">Draf</option>
+                            <option value="archived">Arsip</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                            Kategori
+                          </label>
+                          <select
+                            value={catFilter}
+                            onChange={(e) => {
+                              setCatFilter(e.target.value);
+                              setPage(1);
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          >
+                            <option value="">Semua Kategori</option>
+                            {categories.map((c) => (
+                              <option key={c.id} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={downloadImportTemplateCsv}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Unduh Template
+                        </button>
+
+                        <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-bold text-[#0E74D1] dark:border-sky-900/50 dark:bg-sky-950/50 dark:text-sky-300">
+                          <FileSpreadsheet className="h-3.5 w-3.5" />
+                          <span>{importing ? 'Importing...' : 'Import Data'}</span>
+                          <input
+                            type="file"
+                            multiple
+                            accept=".csv,.txt,image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                            onChange={handleBulkImport}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTypeFilter('all');
+                          setStatusFilter('');
+                          setCatFilter('');
+                          setPage(1);
+                        }}
+                        className="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                      >
+                        Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMobileFilterOpen(false)}
+                        className="flex-1 rounded-xl bg-[#1C8BE3] py-2.5 text-xs font-bold text-white"
+                      >
+                        Terapkan
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Single-Row Desktop Toolbar */}
-              <div className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="hidden items-center gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:flex">
                 <div className="flex shrink-0 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
                   {[
                     { id: 'all' as const, label: 'Semua' },
@@ -699,8 +995,111 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
                 </label>
               </div>
 
+              {/* Mobile Product Cards */}
+              <div className="space-y-3 md:hidden">
+                {pagedProducts.map((p) => {
+                  const sMeta = STATUS_META[p.status];
+                  const tMeta = ITEM_TYPE_META[p.itemType];
+                  return (
+                    <div
+                      key={p.id}
+                      className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <div className="flex items-start gap-3">
+                        {p.imageUrl ? (
+                          <img
+                            src={p.imageUrl}
+                            alt={p.name}
+                            className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xs font-extrabold text-[#1C8BE3] dark:bg-sky-950/50">
+                            {(p.brand || 'TT').slice(0, 3).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="line-clamp-2 text-xs font-extrabold text-slate-900 dark:text-white">
+                            {p.name}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            {p.brand} {p.isTop ? '· TOP' : ''} · {p.categoryNames.join(', ')}
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-extrabold text-[#1C8BE3] dark:text-sky-400">
+                              {formatRupiah(p.priceIdr)}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${tMeta.badgeClass}`}
+                            >
+                              {tMeta.shortLabel}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${sMeta.badgeClass}`}
+                            >
+                              {sMeta.label}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                        {p.status === 'published' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const ok = await copyToClipboard(
+                                getProductShareUrl(p.slug || p.id)
+                              );
+                              onToast(
+                                ok
+                                  ? `Link "${p.name}" disalin!`
+                                  : 'Gagal menyalin link produk.'
+                              );
+                            }}
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-sky-200 px-2.5 py-2 text-[11px] font-bold text-[#0E74D1] dark:border-sky-900/50 dark:text-sky-300"
+                          >
+                            <Link2 className="h-3.5 w-3.5" />
+                            Link
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEditProduct(p)}
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        {p.status !== 'archived' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await archiveProduct(p.id);
+                              onToast(`"${p.name}" diarsipkan.`);
+                            }}
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-amber-200 px-2.5 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900/50 dark:text-amber-300"
+                          >
+                            <Archive className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteProduct(p.id);
+                            onToast(`"${p.name}" dihapus.`);
+                          }}
+                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 px-2.5 py-2 text-[11px] font-bold text-rose-600 dark:border-rose-900/50 dark:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
               {/* Desktop Data Table */}
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900 md:block">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
@@ -829,7 +1228,7 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col items-center justify-between gap-2.5 sm:flex-row">
                   <span className="text-xs text-slate-500">
                     Menampilkan {pagedProducts.length} dari {filteredProducts.length} item
                   </span>
@@ -838,18 +1237,18 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
                       type="button"
                       disabled={page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900"
+                      className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900"
                     >
                       Sebelumnya
                     </button>
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="whitespace-nowrap px-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Hal {page} / {totalPages}
                     </span>
                     <button
                       type="button"
                       disabled={page >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900"
+                      className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900"
                     >
                       Berikutnya
                     </button>
@@ -1507,8 +1906,8 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
       {showProductForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800 sm:px-6 sm:py-4">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white sm:text-base">
                 {form.id ? 'Edit Produk / Item Digital' : 'Tambah Produk / Item Digital Baru'}
               </h2>
               <button
@@ -1520,7 +1919,7 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="flex-1 space-y-4 overflow-y-auto p-6">
+            <form onSubmit={handleSaveProduct} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
               {formError && (
                 <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
                   {formError}
@@ -1654,12 +2053,10 @@ export function AdminView({ onBackToSite, onToast }: AdminViewProps) {
                 <label className="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Spesifikasi & Deskripsi
                 </label>
-                <textarea
-                  rows={3}
+                <RichTextEditor
                   value={form.spec}
-                  onChange={(e) => setForm({ ...form, spec: e.target.value })}
-                  placeholder="Ryzen 5 · RAM 16 GB · SSD 512 GB..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-[#1C8BE3] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  onChange={(html) => setForm({ ...form, spec: html })}
+                  placeholder="Tulis spesifikasi, poin fitur, kutipan, atau deskripsi lengkap..."
                 />
               </div>
 
