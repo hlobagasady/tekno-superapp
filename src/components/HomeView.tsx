@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  AtSign,
+  CheckCircle2,
   ChevronRight,
   Cpu,
+  Globe,
   HardDrive,
+  Instagram,
   Laptop,
   LayoutGrid,
   Mail,
+  MessageCircle,
   Monitor,
   Moon,
   Mouse,
@@ -14,6 +19,7 @@ import {
   Printer,
   Scale,
   Smartphone,
+  Sparkles,
   Sun,
   Tag,
   Wifi,
@@ -34,30 +40,61 @@ interface HomeViewProps {
 
 const HERO_SLIDES = [
   {
-    eyebrow: 'WORKSPACE ESSENTIALS',
-    title: 'Perangkat Ruang Kerja Lebih Rapi',
+    line1: 'Kurasi Gadget & Tools',
+    line2: 'Biar Kerja Lebih Rapi',
+    subtitle:
+      'Etalase produk affiliate pilihan, pembanding spek objektif, dan mini-tools gratis dalam satu tempat.',
     cta: 'Lihat Setup WFH',
+    collection: 'WFH',
+  },
+  {
+    line1: 'Upgrade Setup Gaming',
+    line2: 'Sesuai Budget Kamu',
+    subtitle:
+      'Rekomendasi monitor, periferal, dan komponen PC terbaik yang sudah dikurasi khusus untuk performa maksimal.',
+    cta: 'Jelajahi Gaming',
+    collection: 'Gaming',
+  },
+  {
+    line1: 'Bandingkan Spek & Harga',
+    line2: 'Sebelum Checkout',
+    subtitle:
+      'Cek perbandingan detail beberapa produk sekaligus dalam satu layar supaya tidak salah pilih barang.',
+    cta: 'Jelajahi Katalog',
+    collection: '',
+  },
+  {
+    line1: 'Gadget Praktis Harian',
+    line2: 'Untuk Kuliah & Remote',
+    subtitle:
+      'Laptop ringan, charger GaN ringkas, dan aksesoris esensial yang bikin aktivitas harian makin sat-set.',
+    cta: 'Pilihan Mahasiswa',
+    collection: 'Mahasiswa',
+  },
+];
+
+const HERO_CARDS = [
+  {
+    label: 'Setup WFH',
+    sub: 'Kerja Rapi',
     collection: 'WFH',
     image: '/assets/hero/hero.jpeg',
   },
   {
-    eyebrow: 'GAMING SETUP',
-    title: 'Upgrade Setup Sesuai Budget',
-    cta: 'Jelajahi Gaming',
+    label: 'Gaming Setup',
+    sub: 'Performa Maksimal',
     collection: 'Gaming',
     image: '/assets/hero/hero2.jfif',
   },
   {
-    eyebrow: 'TECH PICKS',
-    title: 'Bandingkan Spek Sebelum Beli',
-    cta: 'Temukan Pilihan',
+    label: 'Tech Picks',
+    sub: 'Bandingkan Spek',
     collection: '',
     image: '/assets/hero/hero3.jfif',
   },
   {
-    eyebrow: 'SMART LIVING',
-    title: 'Gadget Praktis Harianmu',
-    cta: 'Pilihan Mahasiswa',
+    label: 'Smart Living',
+    sub: 'Pilihan Mahasiswa',
     collection: 'Mahasiswa',
     image: '/assets/hero/hero4.jfif',
   },
@@ -98,12 +135,11 @@ export function HomeView({
   onGoToDigital,
   onToast,
 }: HomeViewProps) {
-  const { products, categories, collections, compareIds, toggleCompare, clearCompare } = useData();
+  const { products, categories, collections, compareIds, siteSettings, toggleCompare, clearCompare } =
+    useData();
 
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeCollection, setActiveCollection] = useState('');
@@ -113,13 +149,11 @@ export function HomeView({
     if (heroPaused) return;
     const timer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4800);
+    }, 4200);
     return () => clearInterval(timer);
   }, [heroPaused]);
 
-  const nextHero = () => setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-  const prevHero = () =>
-    setHeroIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const activeSlide = HERO_SLIDES[heroIdx];
 
   const publishedProducts = useMemo(
     () => products.filter((p) => p.status === 'published' && p.itemType === 'product'),
@@ -165,7 +199,6 @@ export function HomeView({
 
   const visibleProducts = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
-  const activeSlide = HERO_SLIDES[heroIdx];
 
   const comparedProducts = useMemo(
     () => compareIds.map((id) => products.find((p) => p.id === id)).filter(Boolean) as Product[],
@@ -188,7 +221,7 @@ export function HomeView({
   return (
     <div className="pb-28 md:pb-14">
       {/* === STICKY TOP BRAND + SEARCH BAR (Mobile Brand + Responsive Search) === */}
-      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white shadow-xs dark:from-[#176AA8] dark:to-[#0F4F86] md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:shadow-none md:dark:bg-[#0F4F86]">
+      <div className="sticky top-0 z-30 bg-gradient-to-b from-[#2B9CF0] to-[#1E8EE5] px-4 pb-3 pt-3.5 text-white dark:from-[#176AA8] dark:to-[#0F4F86] md:top-[59px] md:-mt-px md:bg-none md:bg-[#1C8BE3] md:pb-3.5 md:pt-2.5 md:dark:bg-[#0F4F86]">
         <div className="mx-auto max-w-6xl md:px-2">
           {/* Top Brand Row (Mobile Only — Desktop uses App Header) */}
           <div className="flex items-center justify-between md:hidden">
@@ -248,124 +281,344 @@ export function HomeView({
         </div>
       </div>
 
-      {/* === SCROLLABLE INTERACTIVE HERO BANNER ZONE === */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#1E8EE5] to-[#0E74D1] px-4 pb-10 pt-3 text-white dark:from-[#176AA8] dark:to-[#0A3F70] md:pb-12 md:pt-4">
-        <div className="pointer-events-none absolute -right-16 top-12 h-12 w-[62%] -rotate-12 rounded-full bg-[#F4C542]/45 blur-2xl" />
-        <div className="pointer-events-none absolute -right-8 top-16 h-1.5 w-[52%] -rotate-12 rounded-full bg-[#F4C542]/80 blur-sm" />
-        <div className="mx-auto max-w-6xl md:px-2">
-        {/* Interactive Swipe + Tilt + Floating Hero Card */}
-        <div
-          onMouseEnter={() => setHeroPaused(true)}
-          onMouseLeave={() => {
-            setHeroPaused(false);
-            setTilt({ x: 0, y: 0 });
-          }}
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const nx = (e.clientX - rect.left) / rect.width - 0.5;
-            const ny = (e.clientY - rect.top) / rect.height - 0.5;
-            setTilt({ x: nx * 10, y: ny * -10 });
-          }}
-          onTouchStart={(e) => {
-            setHeroPaused(true);
-            setTouchStartX(e.touches[0]?.clientX ?? null);
-          }}
-          onTouchEnd={(e) => {
-            const endX = e.changedTouches[0]?.clientX ?? null;
-            if (touchStartX !== null && endX !== null) {
-              const delta = endX - touchStartX;
-              if (delta < -35) nextHero();
-              else if (delta > 35) prevHero();
-            }
-            setTouchStartX(null);
-            setHeroPaused(false);
-          }}
-          className="group relative select-none overflow-hidden rounded-2xl border border-white/25 bg-white/15 p-4 shadow-md backdrop-blur-md transition-transform duration-300 md:rounded-3xl md:p-7"
+      {/* === INTERACTIVE CENTERED HERO SECTION (Expressive SVG Wave + Soft Blue Fade) === */}
+      <div className="relative -mt-px overflow-hidden bg-[#1E8EE5] md:bg-[#1C8BE3] dark:bg-[#0F4F86]">
+        <svg
+          viewBox="0 0 1440 100"
+          preserveAspectRatio="none"
+          className="block h-10 w-full fill-[#E8F4FD] dark:fill-[#0B233D] md:h-16"
+          aria-hidden="true"
         >
-          {/* Ambient Moving Glow Orb */}
-          <div
-            className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/20 blur-2xl transition-transform duration-500"
-            style={{ transform: `translate(${tilt.x * 1.4}px, ${tilt.y * -1.4}px)` }}
-          />
+          <path d="M0,58 C170,18 400,-8 670,42 C950,96 1200,96 1440,10 L1440,100 L0,100 Z" />
+        </svg>
+      </div>
+      <section
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        className="relative -mt-2 overflow-hidden bg-[#F4F7FB] px-4 pb-3 pt-0 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:-mt-4 md:pb-12 md:pt-1"
+      >
+        {/* Soft Top Blue Fade Transition Flowing from the Wave */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#E8F4FD] via-[#E8F4FD]/40 to-transparent dark:from-[#0B233D] dark:via-[#0B233D]/35 dark:to-transparent md:h-32" />
 
-          <div className="relative flex items-center justify-between gap-3">
-            <div key={`copy-${heroIdx}`} className="animate-hero-fade min-w-0 flex-1 space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-sky-100 md:text-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F4C542] shadow-[0_0_10px_rgba(244,197,66,0.9)]" />
-                {activeSlide.eyebrow}
-              </span>
-              <h1 className="text-base font-extrabold leading-snug text-white md:text-2xl lg:text-3xl">
-                {activeSlide.title}
-              </h1>
-              <div className="pt-1 md:pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeSlide.collection) {
-                      handleSelectCollection(activeSlide.collection);
-                    } else {
-                      document
-                        .getElementById('products-section')
-                        ?.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-sky-600 shadow-sm transition hover:bg-sky-50 active:scale-95 md:px-5 md:py-2.5 md:text-xs"
-                >
-                  {activeSlide.cta}
-                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 md:h-3.5 md:w-3.5" />
-                </button>
+        {/* Soft Center Radial Glow (Subtle Yellow in Light Mode, Blue in Dark Mode) */}
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F4C542]/10 blur-3xl dark:bg-[#1C8BE3]/20" />
+
+        {/* Subtle Dotted Connector Lines (Desktop) */}
+        <svg
+          className="pointer-events-none absolute inset-0 hidden h-full w-full opacity-30 dark:opacity-20 md:block"
+          viewBox="0 0 1200 520"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M190 95 L430 140 L570 110 M1010 95 L770 140 L630 110 M170 250 L430 140 M1030 250 L770 140"
+            stroke="#64748B"
+            strokeWidth="1.5"
+            strokeDasharray="4 6"
+          />
+        </svg>
+
+        <div className="relative mx-auto max-w-6xl">
+          {/* Desktop Floating Top-Left Mini Card (Setup WFH) */}
+          <button
+            type="button"
+            onClick={() => handleSelectCollection('WFH')}
+            className="group absolute left-2 top-2 hidden items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2 pr-3.5 shadow-lg shadow-slate-900/5 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#1C8BE3]/40 dark:border-slate-700/80 dark:bg-slate-900/90 lg:flex"
+          >
+            <img
+              src={HERO_CARDS[0].image}
+              alt={HERO_CARDS[0].label}
+              className="h-10 w-10 rounded-xl object-cover"
+            />
+            <div className="text-left">
+              <div className="text-[11px] font-extrabold text-slate-800 dark:text-white">
+                {HERO_CARDS[0].label}
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {HERO_CARDS[0].sub}
               </div>
             </div>
+          </button>
 
-            <div
-              key={`img-${heroIdx}`}
-              onClick={nextHero}
-              title="Tap atau geser untuk slide berikutnya"
-              className="animate-hero-img relative h-24 w-28 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-white/35 bg-white/10 shadow-lg md:h-40 md:w-60 md:rounded-2xl"
-              style={{
-                transform: `perspective(600px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
-              }}
-            >
-              <img
-                src={activeSlide.image}
-                alt={activeSlide.title}
-                className="h-full w-full object-cover"
-              />
+          {/* Desktop Floating Top-Right Mini Card (Gaming Setup) */}
+          <button
+            type="button"
+            onClick={() => handleSelectCollection('Gaming')}
+            className="group absolute right-2 top-2 hidden items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2 pl-3.5 shadow-lg shadow-slate-900/5 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#1C8BE3]/40 dark:border-slate-700/80 dark:bg-slate-900/90 lg:flex"
+          >
+            <div className="text-right">
+              <div className="text-[11px] font-extrabold text-slate-800 dark:text-white">
+                {HERO_CARDS[1].label}
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {HERO_CARDS[1].sub}
+              </div>
+            </div>
+            <img
+              src={HERO_CARDS[1].image}
+              alt={HERO_CARDS[1].label}
+              className="h-10 w-10 rounded-xl object-cover"
+            />
+          </button>
+
+          {/* Desktop Floating Bottom-Left Tilted Preview Card (Tech Picks / Compare) */}
+          <div
+            onClick={onGoToCompare}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && onGoToCompare()}
+            className="absolute -bottom-2 left-2 hidden w-56 -rotate-6 cursor-pointer rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-xl shadow-slate-900/10 backdrop-blur-sm transition hover:rotate-0 hover:scale-[1.02] dark:border-slate-700/80 dark:bg-slate-900/95 lg:block"
+          >
+            <div className="mb-2 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1 text-[#1C8BE3] dark:text-sky-400">
+                <Scale className="h-3 w-3" /> Bandingkan Spek
+              </span>
+              <span className="rounded-full bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                Objektif
+              </span>
+            </div>
+            <img
+              src={HERO_CARDS[2].image}
+              alt={HERO_CARDS[2].label}
+              className="h-24 w-full rounded-xl object-cover"
+            />
+            <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-slate-700 dark:text-slate-200">
+              <span>{HERO_CARDS[2].label}</span>
+              <span className="text-emerald-600 dark:text-emerald-400">Hemat Budget →</span>
             </div>
           </div>
 
-          {/* Interactive Story-Style Progress Dots */}
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
+          {/* Desktop Floating Bottom-Right Tilted Preview Card (Smart Living / Tools) */}
+          <div
+            onClick={() => handleSelectCollection('Mahasiswa')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && handleSelectCollection('Mahasiswa')}
+            className="absolute -bottom-2 right-2 hidden w-56 rotate-6 cursor-pointer rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-xl shadow-slate-900/10 backdrop-blur-sm transition hover:rotate-0 hover:scale-[1.02] dark:border-slate-700/80 dark:bg-slate-900/95 lg:block"
+          >
+            <div className="mb-2 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
+                <Sparkles className="h-3 w-3" /> {HERO_CARDS[3].label}
+              </span>
+              <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                Top Picks
+              </span>
+            </div>
+            <img
+              src={HERO_CARDS[3].image}
+              alt={HERO_CARDS[3].label}
+              className="h-24 w-full rounded-xl object-cover"
+            />
+            <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-slate-700 dark:text-slate-200">
+              <span>{HERO_CARDS[3].sub}</span>
+              <span className="text-[#1C8BE3] dark:text-sky-400">Lihat Setup →</span>
+            </div>
+          </div>
+
+          {/* === CENTER HERO CONTENT === */}
+          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+            {/* Center Mascot Badge */}
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900">
+              <img
+                src="/icons/mascot.png"
+                alt="TeknoTemu"
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
+
+            {/* Rotating Big Centered Headline + Subtitle */}
+            <div key={heroIdx} className="animate-hero-fade">
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl md:text-[42px] md:leading-[1.12]">
+                <span className="text-[#1C8BE3] dark:text-sky-400">{activeSlide.line1}</span>
+                <span className="mt-1 block text-[#EAB308] dark:text-[#F4C542]">
+                  {activeSlide.line2}
+                </span>
+              </h1>
+
+              <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                {activeSlide.subtitle}
+              </p>
+            </div>
+
+            {/* Subtle Slide Indicator Dots */}
+            <div className="mt-3 flex items-center justify-center gap-1.5">
               {HERO_SLIDES.map((s, idx) => (
                 <button
-                  key={s.eyebrow}
+                  key={s.line1}
                   type="button"
                   onClick={() => setHeroIdx(idx)}
-                  aria-label={`Slide ${idx + 1}`}
-                  className={`relative h-1.5 overflow-hidden rounded-full transition-all ${
-                    idx === heroIdx ? 'w-7 bg-white/35' : 'w-1.5 bg-white/35 hover:bg-white/60'
+                  aria-label={`Slide ${idx + 1}: ${s.line1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === heroIdx
+                      ? 'w-6 bg-[#F4C542]'
+                      : 'w-1.5 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700 dark:hover:bg-slate-500'
                   }`}
+                />
+              ))}
+            </div>
+
+            {/* Social Proof Row */}
+            <div className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 text-[11px] font-semibold text-slate-600 shadow-xs backdrop-blur-sm dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-300">
+              <div className="flex -space-x-1.5">
+                {HERO_CARDS.map((card) => (
+                  <img
+                    key={card.label}
+                    src={card.image}
+                    alt={card.label}
+                    className="h-5 w-5 rounded-full object-cover ring-2 ring-white dark:ring-slate-900"
+                  />
+                ))}
+              </div>
+              <span className="inline-flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                {publishedProducts.length}+ produk &amp; tools terkurasi
+              </span>
+            </div>
+
+            {/* Primary CTA Buttons */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeSlide.collection) {
+                    handleSelectCollection(activeSlide.collection);
+                  } else {
+                    document
+                      .getElementById('products-section')
+                      ?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1C8BE3] to-[#2563EB] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-sky-500/25 transition hover:brightness-105 active:scale-95 sm:text-sm"
+              >
+                {activeSlide.cta}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onGoToDigital}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-3 text-xs font-bold text-slate-700 shadow-xs transition hover:border-[#1C8BE3]/40 hover:text-[#1C8BE3] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-sky-400 sm:text-sm"
+              >
+                <Sparkles className="h-4 w-4 text-[#1C8BE3]" />
+                Tools &amp; Web Gratis
+              </button>
+            </div>
+
+            <p className="mt-2.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Gratis digunakan · Tanpa perlu daftar akun
+            </p>
+
+            {/* Floating Social & Contact Icon Cards (synced with siteSettings) */}
+            <div className="mt-6 flex items-center justify-center gap-3 sm:gap-4">
+              {[
+                siteSettings.instagram
+                  ? {
+                      icon: Instagram,
+                      label: `Instagram (${siteSettings.instagram})`,
+                      href: `https://instagram.com/${siteSettings.instagram.replace(/^@/, '')}`,
+                      rotate: '-rotate-6',
+                      color: 'text-pink-600 dark:text-pink-400',
+                      external: true,
+                    }
+                  : null,
+                siteSettings.threads
+                  ? {
+                      icon: AtSign,
+                      label: `Threads (${siteSettings.threads})`,
+                      href: `https://threads.net/@${siteSettings.threads.replace(/^@/, '')}`,
+                      rotate: 'rotate-3',
+                      color: 'text-slate-900 dark:text-white',
+                      external: true,
+                    }
+                  : null,
+                siteSettings.whatsapp
+                  ? {
+                      icon: MessageCircle,
+                      label: 'WhatsApp',
+                      href: `https://wa.me/${siteSettings.whatsapp.replace(/[^\d]/g, '')}`,
+                      rotate: '-rotate-3',
+                      color: 'text-emerald-600 dark:text-emerald-400',
+                      external: true,
+                    }
+                  : null,
+                siteSettings.email
+                  ? {
+                      icon: Mail,
+                      label: `Email (${siteSettings.email})`,
+                      href: `mailto:${siteSettings.email}`,
+                      rotate: 'rotate-6',
+                      color: 'text-[#1C8BE3] dark:text-sky-400',
+                      external: false,
+                    }
+                  : null,
+                siteSettings.website
+                  ? {
+                      icon: Globe,
+                      label: siteSettings.website,
+                      href: siteSettings.website.startsWith('http')
+                        ? siteSettings.website
+                        : `https://${siteSettings.website}`,
+                      rotate: '-rotate-6',
+                      color: 'text-amber-500 dark:text-[#F4C542]',
+                      external: true,
+                    }
+                  : null,
+              ]
+                .filter((item): item is Exclude<typeof item, null> => item !== null)
+                .map((social) => {
+                  const SocialIcon = social.icon;
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target={social.external ? '_blank' : undefined}
+                      rel={social.external ? 'noopener noreferrer' : undefined}
+                      title={social.label}
+                      aria-label={social.label}
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 transition hover:-translate-y-1 hover:rotate-0 dark:border-slate-700 dark:bg-slate-900 ${social.rotate}`}
+                    >
+                      <SocialIcon className={`h-4 w-4 ${social.color}`} />
+                    </a>
+                  );
+                })}
+            </div>
+
+            {/* Mobile-only Compact Visual Strip of Hero Images */}
+            <div className="mt-4 grid w-full grid-cols-2 gap-2.5 lg:hidden">
+              {HERO_CARDS.map((card) => (
+                <button
+                  key={card.label}
+                  type="button"
+                  onClick={() => {
+                    if (card.collection) {
+                      handleSelectCollection(card.collection);
+                    } else {
+                      onGoToCompare();
+                    }
+                  }}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 p-2 text-left shadow-xs dark:border-slate-800 dark:bg-slate-900/90"
                 >
-                  {idx === heroIdx && (
-                    <span
-                      key={`bar-${heroIdx}-${heroPaused ? 'p' : 'r'}`}
-                      className={`absolute inset-0 rounded-full bg-[#F4C542] ${
-                        heroPaused ? '' : 'animate-hero-progress'
-                      }`}
-                    />
-                  )}
+                  <img
+                    src={card.image}
+                    alt={card.label}
+                    className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-[11px] font-extrabold text-slate-800 dark:text-white">
+                      {card.label}
+                    </div>
+                    <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                      {card.sub}
+                    </div>
+                  </div>
                 </button>
               ))}
             </div>
-            <span className="text-[9px] font-semibold text-sky-100/80 md:text-[11px]">Geser / tap foto →</span>
           </div>
         </div>
-        </div>
-      </div>
+      </section>
 
-      {/* === OVERLAPPING CURVED WHITE/ICE CONTENT SHEET === */}
-      <div className="relative z-10 -mt-5 rounded-t-[28px] bg-[#F4F7FB] pt-5 md:pt-7 dark:bg-slate-950">
+      {/* === CONTENT SHEET === */}
+      <div className="relative z-10 bg-[#F4F7FB] pt-2 md:pt-7 dark:bg-slate-950">
         <div className="mx-auto max-w-6xl space-y-5 md:space-y-8 md:px-2">
         {/* SINGLE UNIFIED CIRCULAR CATEGORY BAR */}
         <section className="flex gap-3.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:gap-6">
