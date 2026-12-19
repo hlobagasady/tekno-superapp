@@ -581,45 +581,73 @@ export function HomeView({
                   );
                 })}
             </div>
-
-            {/* Mobile-only Compact Visual Strip of Hero Images */}
-            <div className="mt-4 grid w-full grid-cols-2 gap-2.5 lg:hidden">
-              {HERO_CARDS.map((card) => (
-                <button
-                  key={card.label}
-                  type="button"
-                  onClick={() => {
-                    if (card.collection) {
-                      handleSelectCollection(card.collection);
-                    } else {
-                      onGoToCompare();
-                    }
-                  }}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 p-2 text-left shadow-xs dark:border-slate-800 dark:bg-slate-900/90"
-                >
-                  <img
-                    src={card.image}
-                    alt={card.label}
-                    className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                  />
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] font-extrabold text-slate-800 dark:text-white">
-                      {card.label}
-                    </div>
-                    <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                      {card.sub}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
       {/* === CONTENT SHEET === */}
-      <div className="relative z-10 bg-[#F4F7FB] pt-2 md:pt-7 dark:bg-slate-950">
+      <div className="relative z-10 bg-[#F4F7FB] pt-3 md:pt-7 dark:bg-slate-950">
         <div className="mx-auto max-w-6xl space-y-5 md:space-y-8 md:px-2">
+        {/* Koleksi Pilihan (Photo Cards) */}
+        {collections.length > 0 && (
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between px-4">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                Koleksi Pilihan
+              </h2>
+              {activeCollection && (
+                <button
+                  type="button"
+                  onClick={() => setActiveCollection('')}
+                  className="text-[11px] font-bold text-[#1C8BE3] dark:text-sky-400"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            <div className="overflow-hidden px-4">
+              <div className="animate-collection-marquee gap-3 py-1">
+                {[...collections, ...collections].map((col, idx) => {
+                  const selected = activeCollection === col.name;
+                  const isClone = idx >= collections.length;
+                  return (
+                    <button
+                      key={`${col.id}-${idx}`}
+                      type="button"
+                      aria-hidden={isClone ? 'true' : undefined}
+                      tabIndex={isClone ? -1 : undefined}
+                      onClick={() => handleSelectCollection(col.name)}
+                      className={`relative h-24 w-44 shrink-0 overflow-hidden rounded-2xl text-left shadow-sm transition hover:scale-[1.01] active:scale-[0.98] md:h-32 md:w-72 ${
+                        selected
+                          ? 'ring-2 ring-[#F4C542] ring-offset-2 dark:ring-offset-slate-950'
+                          : ''
+                      }`}
+                    >
+                      {col.imageUrl ? (
+                        <img
+                          src={col.imageUrl}
+                          alt={isClone ? '' : col.name}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-[#2B9CF0] to-[#0E74D1]" />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/30 to-transparent" />
+                      <div className="relative flex h-full flex-col justify-end p-3 text-white md:p-4">
+                        <div className="text-xs font-extrabold md:text-sm">{col.name}</div>
+                        <div className="line-clamp-1 text-[10px] text-sky-100/90 md:text-xs">
+                          {col.description}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* SINGLE UNIFIED CIRCULAR CATEGORY BAR */}
         <section className="flex gap-3.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:gap-6">
           <button
@@ -683,66 +711,6 @@ export function HomeView({
             );
           })}
         </section>
-
-        {/* Koleksi Pilihan (Photo Cards) */}
-        {collections.length > 0 && (
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between px-4">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                Koleksi Pilihan
-              </h2>
-              {activeCollection && (
-                <button
-                  type="button"
-                  onClick={() => setActiveCollection('')}
-                  className="text-[11px] font-bold text-[#1C8BE3] dark:text-sky-400"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-
-            <div className="overflow-hidden px-4">
-              <div className="animate-collection-marquee gap-3 py-1">
-                {[...collections, ...collections].map((col, idx) => {
-                  const selected = activeCollection === col.name;
-                  const isClone = idx >= collections.length;
-                  return (
-                    <button
-                      key={`${col.id}-${idx}`}
-                      type="button"
-                      aria-hidden={isClone ? 'true' : undefined}
-                      tabIndex={isClone ? -1 : undefined}
-                      onClick={() => handleSelectCollection(col.name)}
-                      className={`relative h-24 w-44 shrink-0 overflow-hidden rounded-2xl text-left shadow-sm transition hover:scale-[1.01] active:scale-[0.98] md:h-32 md:w-72 ${
-                        selected
-                          ? 'ring-2 ring-[#F4C542] ring-offset-2 dark:ring-offset-slate-950'
-                          : ''
-                      }`}
-                    >
-                      {col.imageUrl ? (
-                        <img
-                          src={col.imageUrl}
-                          alt={isClone ? '' : col.name}
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 bg-gradient-to-br from-[#2B9CF0] to-[#0E74D1]" />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/30 to-transparent" />
-                      <div className="relative flex h-full flex-col justify-end p-3 text-white md:p-4">
-                        <div className="text-xs font-extrabold md:text-sm">{col.name}</div>
-                        <div className="line-clamp-1 text-[10px] text-sky-100/90 md:text-xs">
-                          {col.description}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* Produk Affiliate Pilihan */}
         <section id="products-section" className="space-y-3 px-4">
