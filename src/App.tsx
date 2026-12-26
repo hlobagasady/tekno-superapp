@@ -414,8 +414,17 @@ function AppRouter() {
         onToast={setToast}
       />
 
-      {/* PWA Install Prompt Modal (saat akses publik & tidak sedang buka detail produk) */}
-      {!selectedProduct && <PwaInstallModal onToast={setToast} />}
+      {/* PWA Install Prompt Modal (hanya saat buka halaman utama, bukan deep-link produk) */}
+      {!routeSlug && !selectedProduct && <PwaInstallModal onToast={setToast} />}
+
+      {/* Indikator singkat saat memuat detail produk dari link langsung */}
+      {routeSlug && !selectedProduct && syncStatus === 'syncing' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-xs">
+          <div className="rounded-2xl bg-white px-5 py-3 text-xs font-bold text-slate-700 shadow-xl dark:bg-slate-900 dark:text-slate-200">
+            Memuat detail produk...
+          </div>
+        </div>
+      )}
 
       {/* Toast */}
       {toast && (

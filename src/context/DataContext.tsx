@@ -267,7 +267,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     loadLocal(ADMIN_USERS_KEY, createSeedAdminUsers)
   );
 
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() =>
+    isSupabaseConfigured && supabase ? 'syncing' : 'idle'
+  );
   const [syncError, setSyncError] = useState<string | null>(null);
 
   const persistProducts = useCallback((next: Product[]) => {
